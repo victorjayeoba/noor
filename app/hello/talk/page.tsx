@@ -43,7 +43,7 @@ export default function Talk() {
     );
   }
 
-  if (mode === null) return <main className="min-h-[100svh] bg-ink" />;
+  if (mode === null) return <main className="min-h-[100svh] bg-citron" />;
 
   return mode === "voice" ? (
     <VoiceMode

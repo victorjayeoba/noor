@@ -85,9 +85,9 @@ export default function Join() {
   }
 
   return (
-    <main className="on-dark flex min-h-[100svh] flex-col justify-center bg-ink px-6 py-12">
+    <main className="on-dark flex min-h-[100svh] flex-col justify-center bg-citron px-6 py-12">
       <div className="mx-auto w-full max-w-[24rem]">
-        <h1 className="text-center font-display text-[34px] font-semibold tracking-[-0.03em] text-citron">
+        <h1 className="text-center font-display text-[34px] font-semibold tracking-[-0.03em] text-ink">
           noor
         </h1>
 
@@ -167,7 +167,7 @@ export default function Join() {
           <button
             type="submit"
             disabled={busy !== null}
-            className="btn-pill mt-3 w-full bg-citron text-[20px] text-ink"
+            className="btn-pill mt-3 w-full bg-ink text-[20px] text-ink"
           >
             {busy === "form" ? copy.busy : copy.action}
           </button>

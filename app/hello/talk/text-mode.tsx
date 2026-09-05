@@ -57,13 +57,13 @@ export function TextMode({
   }
 
   return (
-    <main className="on-dark flex min-h-[100svh] flex-col bg-ink px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
+    <main className="on-dark flex min-h-[100svh] flex-col bg-citron px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
       <header>
         <div className="flex items-center justify-between">
           <button
             type="button"
             onClick={onSwitchToVoice}
-            className="text-[14px] text-citron"
+            className="text-[14px] text-ink"
           >
             Use voice instead
           </button>
@@ -82,7 +82,7 @@ export function TextMode({
             <span
               key={s.key}
               className={`h-[3px] flex-1 rounded-full transition-colors duration-300 ${
-                i <= index ? "bg-citron" : "bg-line"
+                i <= index ? "bg-ink" : "bg-line"
               }`}
             />
           ))}
@@ -128,7 +128,7 @@ export function TextMode({
               type="submit"
               disabled={!value.trim()}
               aria-label="Continue"
-              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-citron text-ink transition-opacity disabled:opacity-25"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink text-ink transition-opacity disabled:opacity-25"
             >
               <ArrowRightIcon className="size-5" />
             </button>

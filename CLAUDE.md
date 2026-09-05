@@ -21,6 +21,14 @@ Every feature must serve one of these; if it serves none, it does not ship.
 
 Copy for these, verbatim: `on the calendar` · `on your list` · `in your memory`
 
+**Calendar and List share one screen.** They differ only by whether a date is
+known — a property of the item, not a place it lives. Dated things stack on top
+in date order; undated ones sit below with one question, "when?", and answering
+it moves them up. The undated half is meant to DRAIN: a list nobody is chasing
+is a graveyard, which is what Noor exists to prevent.
+
+Three tabs: **Chat · List · Memory**.
+
 ---
 
 ## Hard rules

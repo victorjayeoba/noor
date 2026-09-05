@@ -28,6 +28,22 @@
   --font-display: "Fredoka", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
+  /* shadcn / AI Elements semantic tokens, aliased onto the Noor palette.
+     Registry components are written against these names; mapping them once
+     here means anything pulled from a registry lands in our colours instead of
+     needing every class overridden at the call site. */
+  --color-background: var(--color-ink);
+  --color-foreground: var(--color-paper);
+  --color-muted-foreground: var(--color-muted);
+  --color-border: var(--color-line);
+  --color-secondary: var(--color-raised);
+  --color-secondary-foreground: var(--color-paper);
+  --color-primary: var(--color-citron);
+  --color-primary-foreground: var(--color-ink);
+  --color-accent: var(--color-raised);
+  --color-accent-foreground: var(--color-paper);
+  --color-ring: var(--color-citron);
+
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 22px;

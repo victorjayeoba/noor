@@ -107,14 +107,14 @@ export function VoiceMode({
   useEffect(() => stopAll, [stopAll]);
 
   return (
-    <main className="on-dark flex min-h-[100svh] flex-col bg-ink px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
+    <main className="on-dark flex min-h-[100svh] flex-col bg-citron px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
       <header className="flex items-center justify-between">
         <div className="flex gap-1.5">
           {STEPS.map((s, i) => (
             <span
               key={s.key}
               className={`h-[3px] w-8 rounded-full transition-colors duration-300 ${
-                i <= index ? "bg-citron" : "bg-line"
+                i <= index ? "bg-ink" : "bg-line"
               }`}
             />
           ))}
@@ -145,7 +145,7 @@ export function VoiceMode({
           <p
             role="status"
             aria-live="polite"
-            className="mt-5 min-h-[3em] text-center text-[18px] leading-[1.45] text-citron"
+            className="mt-5 min-h-[3em] text-center text-[18px] leading-[1.45] text-ink"
           >
             {heard ||
               (phase === "listening" ? (
@@ -164,7 +164,7 @@ export function VoiceMode({
         <button
           type="button"
           onClick={() => advance(finalText.current || heard)}
-          className="btn-pill w-full bg-citron text-[18px] text-ink"
+          className="btn-pill w-full bg-ink text-[18px] text-ink"
         >
           {index === STEPS.length - 1 ? "That's It" : "Done, Next"}
         </button>

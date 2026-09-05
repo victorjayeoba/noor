@@ -283,6 +283,24 @@ export async function extract(input: {
   with an empty summary so the item is still searchable, and set `error`.
 - **Never** let an extraction failure lose the row.
 
+### Intent detection
+
+Whether a message is something to keep or something to look up is decided by
+`classify()` in `lib/chat.ts`.
+
+**M0** uses heuristics — a link, a question word, an action verb, a date, or a
+sentence of four or more words. When none of those fire it returns
+`confident: false` and the UI asks the user which they meant.
+
+**M1 removes the asking.** Intent becomes part of the Claude call: the model has
+the actual content in front of it, which is exactly what the heuristics lack, so
+it can tell a note from a search without a prompt. `confident` then carries the
+model's own certainty. Everything downstream already branches on that field, so
+this is a one-function swap.
+
+The ask is scaffolding for a missing model, not a feature. If it still appears
+after M1, the extraction prompt is wrong — do not restore the heuristics.
+
 ### Post-conditions, enforced in code not in the prompt
 
 A model returning contradictory fields must not produce a bad reminder:

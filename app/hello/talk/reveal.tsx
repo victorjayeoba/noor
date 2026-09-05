@@ -106,7 +106,7 @@ export function Reveal({
           >
             {days !== null && (
               <p className="mt-9 flex items-baseline gap-3">
-                <span className="tabular font-display text-[68px] font-semibold leading-none text-citron">
+                <span className="tabular font-display text-[68px] font-semibold leading-none text-ink">
                   <NumberFlow value={days} />
                 </span>
                 <span className="text-[18px] text-muted">

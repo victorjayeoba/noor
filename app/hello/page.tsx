@@ -25,7 +25,7 @@ export default function Hello() {
   }
 
   return (
-    <main className="on-dark flex min-h-[100svh] flex-col justify-center bg-ink px-6 py-12">
+    <main className="on-dark flex min-h-[100svh] flex-col justify-center bg-citron px-6 py-12">
       <div className="mx-auto w-full max-w-[26rem] text-center">
         <OwlEntrance className="h-auto w-[124px]" />
 
@@ -56,7 +56,7 @@ export default function Hello() {
           <button
             type="button"
             onClick={() => choose(true)}
-            className="btn-pill w-full bg-citron text-[20px] text-ink"
+            className="btn-pill w-full bg-ink text-[20px] text-ink"
           >
             Let Noor Speak
           </button>
