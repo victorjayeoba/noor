@@ -6,8 +6,8 @@ Every screen: **one primary action.**
 
 | # | Screen | Route | Primary action | Status |
 |---|---|---|---|---|
-| 1 | Welcome | `/` | `start` | not built |
-| 2 | Auth | `/join` | `create account` | not built |
+| 1 | Welcome | `/` | `start` | **built** |
+| 2 | Auth | `/join` | `Create Account` | **built** |
 | 3 | Voice consent | `/hello` | `let noor speak` | not built |
 | 4 | Conversation | `/hello/talk` | answer (type · speak · tap) | not built |
 | 5 | Home | `/app` | capture | not built |
@@ -19,46 +19,65 @@ Every screen: **one primary action.**
 
 ## 1 · Welcome
 
-The argument for the product, made in one screen. Nothing is explained.
+**Built.** Citron field, ink type — the accent taken full-bleed. Three things
+only: the mark, the scatter, the way in. Nothing is explained.
 
 ```
 +------------------------------------------+
-|                                          |  <- EdgeBlur top
-|              welcome to                  |     Inter, muted, 13px
+|  welcome to                              |     Inter, 13px, ink/55
+|  n o o r                                 |     Shrikhand, ink, clamp(4.5rem,27vw,10rem)
 |                                          |
-|            n o o r                       |     Shrikhand, citron, display-xl
+|        O     O                           |
+|     O            O      O                |  <- brand glyphs on a tangled curve
+|   O        O          O                  |     marquee-along-svg-path
 |                                          |
-|     .- O  O   O   O  O -.                |  <- icon marquee, S-curve path
-|    '-- never miss a deadline --'         |  <- word marquee, reverse direction
 |                                          |
-|          no more  [ bookmarks ]          |     "no more" static + text-rotate
-|                                          |
-|  drop a link. type a thought.            |     Inter, muted
-|  screenshot anything.                    |
-|                                          |
-|               [ start ]                  |     ink on citron, pill
-|                                          |  <- EdgeBlur bottom
+|  +------------------------------------+  |
+|  |               start                |  |     full width, ink fill, citron text
+|  +------------------------------------+  |
 +------------------------------------------+
 ```
 
-**Components:** `marquee-along-svg-path` x2 · `text-rotate` · `EdgeBlur` top+bottom ·
-button (citron fill; `BgAnimateButton` with a custom citron/ink conic gradient is
-the upgrade, not the first pass).
+**Components:** `marquee-along-svg-path`.
 
-**The two paths.** Icons ride a tangled S-curve — that tangle *is* the argument:
-this is where your things live now, scattered. Words run the opposite direction
-underneath. Opposing directions read as friction, which is the point.
+**The scatter.** Instagram · TikTok · WhatsApp · X · YouTube · Facebook ·
+Telegram · Chrome as ink tiles with citron glyphs, packed edge to edge into a
+ribbon that **loops back over itself**. The crossing is the argument: this is
+where your things live now, tangled across ten apps. `slowdownOnHover` +
+`draggable` — it is the only toy in the product.
 
-`baseVelocity: 4` · `slowdownOnHover: true` · `draggable: true` · `grabCursor: true`.
-Let them play with it. It is the only toy in the product.
+The path is the fancycomponents demo loop, used verbatim with its `viewBox`:
 
-**Reduced motion:** marquees hold still, showing a legible arc of icons.
-`text-rotate` becomes the single word `bookmarks`. The screen still argues.
+```
+path   M1 209.434C58.5872 255.935 387.926 325.938 482.583 209.434C600.905
+       63.8051 525.516 -43.2211 427.332 19.9613C329.149 83.1436 352.902
+       242.723 515.041 267.302C644.752 286.966 943.56 181.94 995 156.5
+viewBox  0 0 996 330      baseVelocity 8      repeat 3
+```
 
-**Do not:** add a gradient, add a screenshot of the app, add feature cards,
-add a scroll. Welcome is one viewport and ends at `start`.
+An arc drawn by hand does not read the same — the curl is what sells it. Keep
+the path and viewBox together; editing one without the other breaks the scaling.
 
----
+### Two things the component does that are not obvious
+
+1. **The path is in viewBox coordinates, and `responsive` is required.** Items are
+   positioned with CSS `offset-path: path()`, which reads the `d` string in raw
+   pixels — the `<svg>` viewBox alone does not scale them. The `responsive` prop
+   is what measures the wrapper and scales the whole marquee by
+   `min(w/vbW, h/vbH)`. Without it the path renders at literal `d` size and every
+   item piles into the top-left corner.
+2. **Items inherit `offset-rotate: auto`.** They rotate to follow the path
+   tangent. Fine for round glyphs; it turns sentences into an unreadable knot.
+   **Never put running text on this component.**
+
+3. **`responsive` scales the children too**, not just the path. The viewBox is
+   996 wide, so on a 390px phone the factor is ≈ 0.39 — a tile authored at
+   `size-28` (112px) renders at ~44px. Size items in *viewBox* terms, not in the
+   size you want on screen, or they come out a third of the intended size.
+
+**Do not:** add a gradient, add a screenshot of the app, add feature cards, add a
+scroll. Welcome is one viewport and ends at `start`.
+
 
 ## 2 · Auth
 

@@ -12,6 +12,11 @@ Acid yellow on black, one heavy display face, generous space, almost no chrome.
 
 Noor is **dark-first**. There is no light theme in v1.
 
+**The one exception: the citron field.** A screen may invert entirely — citron
+background, ink type — and Welcome does. It is not a light theme; it is the
+accent taken full-bleed, and it stays rare. At the time of writing exactly one
+screen uses it, and a second would dilute it.
+
 | Token | Hex | Use |
 |---|---|---|
 | `--ink` | `#0B0B0B` | page background |
@@ -86,6 +91,23 @@ onboarding "noor". Nothing else.
 Scrambling text and countdowns must use `font-variant-numeric: tabular-nums` and
 a fixed character width, or the layout will jitter while the animation runs.
 This is the single most common way these effects look cheap.
+
+---
+
+## Buttons
+
+**One class, `.btn-pill` in `app/globals.css`. Every button uses it.**
+
+Its padding is in `em`, not `px` — `0.55em` block, `1.4em` inline — so the
+button-to-label ratio is defined once and survives any font-size. Call sites set
+only colour and size: `btn-pill w-full bg-citron text-[20px] text-ink`.
+
+Never hand-write padding on a button. That is how two stacked buttons end up
+different heights, which reads as a bug rather than a hierarchy — if two buttons
+sit together, give them the same text size.
+
+`.btn-pill` also owns weight, tracking, the `scale(0.98)` press, and the disabled
+state, so behaviour cannot drift between screens.
 
 ---
 

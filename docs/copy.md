@@ -6,7 +6,13 @@ Every word in the product lives here. If a string is in the app, it is in this f
 
 ## Voice
 
-Lowercase. Short declaratives. Confident, a little wry, never cute.
+**Casing, revised 2026-09-05:** sentence case, not all-lowercase.
+`Welcome to` · `Save anything. Miss nothing.` Buttons are title case:
+`Get Started`. The **wordmark alone stays lowercase** — `noor` is a mark, not a
+sentence. All-lowercase interface copy read as small and under-confident at the
+sizes the screens actually use.
+
+Short declaratives. Confident, a little wry, never cute.
 Vintage sign-painter, not startup landing page.
 
 - **Say:** `found a date.` — **Not:** `Great news! We detected a deadline 🎉`
@@ -38,18 +44,32 @@ back of the About screen. It is the argument for the whole product.
 
 ## Welcome
 
+**As built (2026-09-05), Welcome carries three things and no more:**
+
 ```
 welcome to
 noor
 
-no more  [ bookmarks ]
+[ the social scatter, on a curve ]
 
-drop a link. type a thought. screenshot anything.
-
-[ start ]
+[            start            ]     full width
 ```
 
-`welcome to` — Inter, muted, small. `noor` — Shrikhand, enormous, citron.
+`welcome to` — Inter, small, `ink/55`. `noor` — Shrikhand, enormous, ink on a
+citron field.
+
+### Unplaced copy
+
+The lines below were written for Welcome and cut when it was stripped back. They
+are good and should land somewhere — most likely Auth, the closing onboarding
+beat, or an About screen. **Not currently rendered anywhere.**
+
+```
+no more [ bookmarks / lost links / 47 open tabs / missed deadlines /
+          "i'll watch it later" / screenshots you never opened ]
+
+drop a link. type a thought. screenshot anything.
+```
 
 **Rotating words** (`text-rotate`, `splitBy: "characters"`, `staggerFrom: "center"`):
 
@@ -67,7 +87,9 @@ screenshots you never opened
 **Top path — icons (the scatter):** Instagram · TikTok · WhatsApp · X · Facebook ·
 YouTube · Chrome · Notes · a screenshot glyph.
 
-**Bottom path — words, running the opposite direction:**
+**Bottom path — words. Cut from Welcome, unplaced.** Running text cannot ride
+`marquee-along-svg-path` (see `docs/screens.md` §1), and the screen was stripped
+to three elements. Kept here because the lines are worth reusing:
 
 ```
 no more bookmarks · never miss a deadline · your second brain ·
@@ -99,15 +121,17 @@ Google sits **above** email. Most people take it; burying it wastes their time.
 
 | Slot | Copy |
 |---|---|
-| Sign-up button | `create account` |
-| Sign-in button | `sign in` |
-| Submitting | `opening…` (via `scramble-in`, the only motion permitted here) |
-| Toggle to sign-in | `already have one?  sign in` |
-| Toggle to sign-up | `new here?  create account` |
-| Password hint | `8 characters, minimum` |
-| Wrong credentials | `that pair doesn't match.` |
-| Email taken | `that email already has an account.  sign in?` |
-| Network failure | `couldn't reach noor. try again.` |
+| Sign-up button | `Create Account` |
+| Sign-in button | `Sign In` |
+| Submitting | `Opening…` — a plain label swap. `scramble-in` was specified here and dropped: on a two-word label it is invisible, and it costs a component on the one screen whose rule is restraint. |
+| Toggle to sign-in | `Already have one?  Sign in` |
+| Toggle to sign-up | `New here?  Create account` |
+| Empty email | `Enter your email.` |
+| Malformed email | `That doesn't look like an email.` |
+| Short password | `8 characters, minimum.` |
+| Wrong credentials | `That pair doesn't match.` |
+| Email taken | `That email already has an account.  Sign in?` |
+| Network failure | `Couldn't reach noor. Try again.` |
 
 ---
 
