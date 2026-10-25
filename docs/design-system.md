@@ -4,7 +4,11 @@ Decided 2026-09-05. Supersedes the blue palette in `docs/archive/prd-v1-2026-09-
 
 **The feel:** a quiet, slightly serious instrument. Vintage poster, hand-painted
 sign, editorial print. Not a friendly consumer app, not a SaaS dashboard.
-Acid yellow on black, one heavy display face, generous space, almost no chrome.
+Black and white, one heavy display face, generous space, almost no chrome.
+
+> **2026-10-25: the yellow is gone.** The accent was citron `#FAFC9C`; it is now
+> chalk `#FFFFFF`. Same token roles, same rules, no hue. The yellow owl and app
+> icons were desaturated to white to match.
 
 ---
 
@@ -12,50 +16,43 @@ Acid yellow on black, one heavy display face, generous space, almost no chrome.
 
 Noor is **dark-first**. There is no light theme in v1.
 
-**The one exception: the citron field.** A screen may invert entirely — citron
+**The one exception: the chalk field.** A screen may invert entirely — chalk
 background, ink type — and Welcome does. It is not a light theme; it is the
-accent taken full-bleed, and it stays rare. At the time of writing exactly one
-screen uses it, and a second would dilute it.
+accent taken full-bleed, and it stays rare.
 
 | Token | Hex | Use |
 |---|---|---|
 | `--ink` | `#0B0B0B` | page background |
 | `--raised` | `#141414` | cards, input wells, sheets |
 | `--line` | `#242424` | dividers, hairline borders |
-| `--muted` | `#8C8C82` | secondary text, labels, timestamps |
-| `--paper` | `#F2F2EC` | primary text |
-| `--citron` | `#FAFC9C` | **the accent** |
-| `--citron-dim` | `#C7C97A` | citron pressed / hover |
-| `--alert` | `#E8674A` | failure, destructive only |
-
-`--paper` is warm off-white, not `#FFFFFF`. Pure white next to acid yellow reads
-cold and slightly blue. This is deliberate — do not "fix" it.
+| `--muted` | `#8A8A8A` | secondary text, labels, timestamps |
+| `--paper` | `#F5F5F5` | primary text |
+| `--chalk` | `#FFFFFF` | **the accent** |
+| `--chalk-dim` | `#BDBDBD` | chalk pressed / hover |
+| `--on-chalk` / `--on-chalk-mute` | `#0B0B0B` / `#6B6B6B` | text on the chalk field |
+| `--alert` | `#E8674A` | failure, destructive only — the one colour |
 
 ### The contrast rule
 
-`#FAFC9C` has a relative luminance of **0.923**. That produces:
-
 | Pairing | Ratio | Verdict |
 |---|---|---|
-| citron on `--ink` | **19.5 : 1** | excellent |
-| `--ink` on citron | **19.5 : 1** | excellent — this is the filled button |
-| citron on white | **1.08 : 1** | invisible. never. |
-| citron on `--raised` | ~18 : 1 | fine |
+| chalk on `--ink` | **~20 : 1** | excellent |
+| `--ink` on chalk | **~20 : 1** | excellent — this is the filled button |
+| `--muted` on `--ink` | ~6 : 1 | fine for secondary text |
 
-So: **yellow glows on black, or black sits on yellow.** There is no third option.
+**White glows on black, or black sits on white.**
 
 ### Where the accent is allowed
 
-Citron is scarce on purpose. It appears only when Noor has found something that
-matters to the user. In practice that means:
+Chalk is scarce on purpose. `--paper` is the everyday text; pure chalk is
+reserved for when Noor has found something that matters to the user:
 
 - the wordmark
 - the highlighter sweep over an extracted date or key phrase
 - the countdown number when a deadline is close
 - the single primary button on a screen
 
-If citron appears anywhere else, the screen is wrong. A yellow that is everywhere
-stops meaning anything.
+If a chalk fill appears anywhere else, the screen is wrong.
 
 ---
 
@@ -100,7 +97,7 @@ This is the single most common way these effects look cheap.
 
 Its padding is in `em`, not `px` — `0.55em` block, `1.4em` inline — so the
 button-to-label ratio is defined once and survives any font-size. Call sites set
-only colour and size: `btn-pill w-full bg-citron text-[20px] text-ink`.
+only colour and size: `btn-pill w-full bg-chalk text-[20px] text-ink`.
 
 Never hand-write padding on a button. That is how two stacked buttons end up
 different heights, which reads as a bug rather than a hierarchy — if two buttons
@@ -141,4 +138,4 @@ Written down so they do not creep back in:
 - rounded-2xl card grids with drop shadows
 - emoji in the interface
 - a light theme
-- more than one yellow element on a screen
+- more than one chalk fill on a screen

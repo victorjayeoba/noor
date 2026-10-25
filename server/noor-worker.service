@@ -1,0 +1,13 @@
+[Unit]
+Description=noor worker
+After=network.target postgresql.service
+
+[Service]
+WorkingDirectory=/srv/noor/server
+ExecStart=/usr/bin/node --experimental-strip-types src/worker.ts
+EnvironmentFile=/srv/noor/server/.env
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

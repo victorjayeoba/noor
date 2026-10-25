@@ -1,0 +1,36 @@
+{
+  "name": "@noor/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file=.env --watch --experimental-strip-types src/api.ts",
+    "api": "node --env-file=.env --experimental-strip-types src/api.ts",
+    "worker": "node --env-file=.env --experimental-strip-types src/worker.ts",
+    "clock": "node --env-file=.env --experimental-strip-types src/clock.ts",
+    "db:push": "drizzle-kit push",
+    "typecheck": "tsc -p tsconfig.json",
+    "check": "node --experimental-strip-types src/lib/zone.check.ts && node --experimental-strip-types src/services/streak.check.ts && node --experimental-strip-types src/lib/safe-fetch.check.ts && node --experimental-strip-types src/services/oembed.check.ts"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "drizzle-orm": "^0.45.3",
+    "express": "^5.2.1",
+    "openai": "^7.30.0",
+    "pg": "^8.23.1",
+    "undici": "^8.11.2",
+    "web-push": "^3.6.7",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^20.19.43",
+    "@types/pg": "^8.23.1",
+    "@types/web-push": "^3.6.4",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+/* Noor design tokens — docs/design-system.md
+   Dark-first. There is no light theme. */
+@theme {
+  --color-ink: #0b0b0b;
+  --color-raised: #141414;
+  --color-line: #242424;
+  --color-muted: #8a8a8a;
+  --color-paper: #f5f5f5;
+  --color-chalk: #ffffff;
+  --color-chalk-dim: #bdbdbd;
+  --color-alert: #e8674a;
+
+  /* Text on the chalk field. SOLID values, not ink at an alpha — alpha-blended
+     text composites against the background and renders soft. These are the same
+     hues, precomputed, and they stay crisp. */
+  --color-on-chalk: #0b0b0b;
+  --color-on-chalk-mute: #6b6b6b;
+
+  /* Loaded from Google Fonts in app/layout.tsx */
+  --font-display: "Fredoka", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* shadcn / AI Elements semantic tokens, aliased onto the Noor palette.
+     Registry components are written against these names; mapping them once
+     here means anything pulled from a registry lands in our colours instead of
+     needing every class overridden at the call site. */
+  --color-background: var(--color-ink);
+  --color-foreground: var(--color-paper);
+  --color-muted-foreground: var(--color-muted);
+  --color-border: var(--color-line);
+  --color-secondary: var(--color-raised);
+  --color-secondary-foreground: var(--color-paper);
+  --color-primary: var(--color-chalk);
+  --color-primary-foreground: var(--color-ink);
+  --color-accent: var(--color-raised);
+  --color-accent-foreground: var(--color-paper);
+  --color-ring: var(--color-chalk);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+
+  --ease-noor: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    /* iOS: stop the rubber-band scroll revealing white behind a fixed screen */
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    /* Inter is a variable font with an optical size axis (14..32) */
+    font-optical-sizing: auto;
+  }
+
+  /* Grayscale smoothing thins strokes — right for light-on-dark, wrong for
+     dark-on-light, where it is what makes text look washed out. So it is opt-in
+     per surface, not a blanket body rule. */
+  .on-dark {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Fredoka is variable on width (75..125) as well as weight. Tailwind's
+     font-display utility only sets family, so pin the axis here — both rules
+     apply, they set different properties. */
+  .font-display {
+    font-optical-sizing: auto;
+    font-variation-settings: "wdth" 100;
+  }
+
+  /* One pill for every button in the product. Padding is in `em`, so the
+     button-to-label ratio is fixed once here and holds at any text size —
+     change the font-size, the pill follows. docs/design-system.md */
+  .btn-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    border-radius: 999px;
+    padding-block: 0.62em;
+    padding-inline: 1.5em;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    transition: transform 120ms var(--ease-noor), opacity 120ms linear;
+  }
+
+  .btn-pill:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .btn-pill:disabled {
+    opacity: 0.7;
+  }
+
+  /* Numbers that animate must not reflow the line. docs/design-system.md */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Voice orb — blurred colour blobs drifting inside a circular mask. This is how
+   the ChatGPT-style fluid sphere is built; no WebGL, no shader, no dependency.
+   Three blobs on different durations and directions never resync, so the motion
+   reads organic rather than looped. */
+@keyframes orb-a {
+  0%, 100% { transform: translate(-14%, 8%) scale(1); }
+  33%      { transform: translate(12%, -10%) scale(1.25); }
+  66%      { transform: translate(6%, 14%) scale(1.1); }
+}
+@keyframes orb-b {
+  0%, 100% { transform: translate(16%, -6%) scale(1.15); }
+  40%      { transform: translate(-12%, 12%) scale(1); }
+  70%      { transform: translate(-4%, -14%) scale(1.3); }
+}
+@keyframes orb-c {
+  0%, 100% { transform: translate(2%, 16%) scale(1.1); }
+  50%      { transform: translate(-10%, -12%) scale(1.35); }
+}
+
+/* SVG blobs drift in user units (viewBox 0 0 200 200) *underneath* a static
+   turbulence displacement. Moving the source through fixed noise gives the
+   swirl without recomputing feTurbulence every frame — animating baseFrequency
+   looks the same and costs an order of magnitude more. */
+.orb-a { animation: orb-a 9s ease-in-out infinite; }
+.orb-b { animation: orb-b 12s ease-in-out infinite; }
+.orb-c { animation: orb-c 15s ease-in-out infinite; }
+
+/* fine motes suspended in the liquid */
+@keyframes orb-motes-a {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+  100% { transform: translate3d(-6%, -14%, 0) rotate(180deg); }
+}
+@keyframes orb-motes-b {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+  100% { transform: translate3d(8%, -10%, 0) rotate(-140deg); }
+}
+.orb-motes {
+  position: absolute;
+  inset: -30%;
+  background-repeat: repeat;
+  background-size: 90px 90px;
+  will-change: transform;
+}
+.orb-motes-a { animation: orb-motes-a 26s linear infinite alternate; }
+.orb-motes-b { animation: orb-motes-b 34s linear infinite alternate; }
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-a, .orb-b, .orb-c, .orb-motes-a, .orb-motes-b { animation: none; }
+}
+
+/* Rule: motion carries meaning or does not exist — and it never blocks use.
+   docs/motion.md */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

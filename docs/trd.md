@@ -1,5 +1,8 @@
 # Noor — technical requirements
 
+> ⚠️ **Pre-pivot (2026-09-30).** Describes the single-user calendar product on Vercel + Neon with Auth.js. Its schema, routes, auth and cron are superseded; §6 (URL fetching), §9 (idempotency) and §12 (security) still hold in spirit. `docs/product.md` is the
+> authority on what Noor is; `docs/plans/2026-10-07-v1-the-loop.md` on how v1 is built.
+
 **v1 · 2026-09-05**
 
 This document owns everything technical: schema, routes, pipelines, integrations,
@@ -401,8 +404,28 @@ is a morning send:
 Ingestion is unaffected — `after()` does the real work within seconds of capture.
 The sweep is only a safety net.
 
-Upgrade to Pro when reminders need same-day precision (a 3pm appointment), not
-before. **Do not** design around per-minute cron until that is actually paid for.
+### The clock does not have to be Vercel's
+
+Same-day precision — "your meeting is at 2pm, it's 1:45" — needs a heartbeat,
+not a model. `/api/cron/daily` is an HTTP endpoint guarded by a bearer token
+(§12); **nothing in this design requires Vercel to be the caller.** A free
+external scheduler (cron-job.org, a GitHub Actions schedule) holding
+`CRON_SECRET` and hitting `/api/cron/tick` every five minutes gives just-in-time
+reminders on the Hobby plan for $0.
+
+Split the two jobs when that is switched on:
+
+| Route | Cadence | Does |
+|---|---|---|
+| `/api/cron/daily` | Vercel, `0 6 * * *` | the morning briefing, the stuck-item sweep |
+| `/api/cron/tick` | external, every 5 min | sends every reminder now due |
+
+The tick route contains no model call and never will — it is one indexed select
+over `reminders` where `fire_at <= now()` and `sent_at is null`. A model in this
+path would be a slot machine where a cron should be.
+
+Upgrade to Pro for native per-minute cron if the external pinger ever becomes a
+dependency worth paying to remove — not before.
 
 ### Idempotency
 

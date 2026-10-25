@@ -1,5 +1,8 @@
 # Noor — product requirements
 
+> ⚠️ **Pre-pivot (2026-09-30).** Superseded in full by `docs/product.md`. History only. `docs/product.md` is the
+> authority on what Noor is; `docs/plans/2026-10-07-v1-the-loop.md` on how v1 is built.
+
 **v2 · 2026-09-05 · Victor Jayeoba**
 Supersedes `docs/archive/prd-v1-2026-09-04.md`. Where the two disagree, this wins.
 
