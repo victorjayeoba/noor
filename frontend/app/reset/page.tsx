@@ -69,7 +69,7 @@ export default function Reset({ searchParams }: { searchParams: Promise<{ token?
             <button
               type="submit"
               disabled={busy}
-              className="btn-pill mt-3 w-full bg-chalk text-[20px] text-ink"
+              className="btn-pill mt-3 min-h-14 w-full bg-chalk text-[20px] text-ink"
             >
               {busy ? "Saving…" : "Set Password"}
             </button>

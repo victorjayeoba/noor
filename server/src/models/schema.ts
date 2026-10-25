@@ -19,6 +19,8 @@ export const users = pgTable("users", {
   streakAdvanced: boolean("streak_advanced").notNull().default(false), // did streak_on advance, or only hold?
   capturesToday: integer("captures_today").notNull().default(0),
   capturesOn: date("captures_on"),
+  chatsToday: integer("chats_today").notNull().default(0), // Ask noor messages, same reset as captures
+  chatsOn: date("chats_on"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -55,9 +57,10 @@ export const items = pgTable(
     // what the AI found
     status: text("status").notNull().default("pending"), // pending | reading | ready | failed
     title: text("title").notNull().default(""),
-    summary: text("summary"),
+    summary: text("summary"),                // why it matters, one sentence
+    keyPoints: text("key_points").array(),   // up to 3 takeaways, so the video never needs rewatching
     tags: text("tags").array(),
-    door: text("door"),                      // watch | do | know — null only on a degraded read
+    door: text("door"),                      // do | know — null only on a degraded read. (watch retired 2026-10-25)
     action: text("action"),                  // null when door = 'know'
     actionAi: text("action_ai"),             // what the model wrote. diff vs action = extraction error.
 
@@ -118,6 +121,40 @@ export const spend = pgTable("spend", {
   day: date("day").primaryKey(),
   micros: bigint("micros", { mode: "number" }).notNull().default(0), // micro-dollars
 });
+
+/** Ask noor. docs/superpowers/specs/2026-10-25-ask-noor-chat-design.md. Kept forever. */
+export const chats = pgTable(
+  "chats",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull().default("New chat"),
+    itemId: uuid("item_id").references(() => items.id, { onDelete: "set null" }), // opened from this save's owl button
+    summary: text("summary"),                       // rolling recap of turns that left the window
+    summarisedThrough: uuid("summarised_through"),  // last chat_messages.id folded into summary
+    // Every save the model has been shown in this chat, in order of first
+    // appearance. A save's citation number is its position + 1, so [#3] means
+    // the same save for the whole life of the chat.
+    register: uuid("register").array().notNull().default(sql`'{}'`),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("chats_user_recent").on(t.userId, t.updatedAt.desc())]
+);
+
+export const chatMessages = pgTable(
+  "chat_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    chatId: uuid("chat_id").notNull().references(() => chats.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }), // scoped twice, on purpose
+    role: text("role").notNull(),                   // user | assistant
+    content: text("content").notNull(),             // assistant: [#n] markers kept
+    itemIds: uuid("item_ids").array(),              // saves cited, after the citation check
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("chat_messages_chat").on(t.chatId, t.createdAt)]
+);
 
 export type ItemRow = typeof items.$inferSelect;
 export type UserRow = typeof users.$inferSelect;

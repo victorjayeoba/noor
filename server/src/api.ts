@@ -6,6 +6,7 @@ import cookieParser from "cookie-parser";
 import { auth } from "./controllers/auth.ts";
 import { me } from "./controllers/me.ts";
 import { itemsRouter } from "./controllers/items.ts";
+import { chatsRouter } from "./controllers/chats.ts";
 
 const app = express();
 app.set("trust proxy", "loopback"); // Caddy — so req.ip is the client
@@ -21,6 +22,7 @@ const v1 = express.Router();
 v1.get("/health", (_req, res) => { res.json({ ok: true }); });
 v1.use("/auth", auth);
 v1.use("/me", me);
+v1.use("/chats", chatsRouter);
 v1.use(itemsRouter);
 app.use("/v1", v1);
 

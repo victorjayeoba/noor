@@ -111,6 +111,7 @@ export async function run(id: string): Promise<void> {
       status: "ready",
       title: e.title || caption.slice(0, 80),
       summary: e.summary,
+      keyPoints: e.key_points.slice(0, 3),
       tags: e.tags.slice(0, 6),
       door,
       action,

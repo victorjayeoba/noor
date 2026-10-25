@@ -29,6 +29,15 @@ Noor's answer: a save creates exactly one obligation, small enough to do.
 
 ## The three doors
 
+> **Changed 2026-10-25: two doors, do · know.** `watch` is retired. Noor
+> watches the video *for* you and extracts the action point, why it matters
+> and up to 3 key points; a post whose only action would be "watch it" is a
+> `know`. The tick is "done". Today is the plan: action points only, deadlines
+> first. Each Today card has an owl that opens a chat about that save. The
+> tabs are Today · Chat · Settings; Saves (Bookmarks) opens from Settings.
+> Full decision: `docs/superpowers/specs/2026-10-25-action-points-design.md`.
+> Where this section still says `watch`, read `do` (with key points) or `know`.
+
 Every save lands in exactly one. The AI decides, per save.
 
 | Door | Meaning | The tick | Example |

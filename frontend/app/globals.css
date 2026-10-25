@@ -1,25 +1,27 @@
 @import "tailwindcss";
 
 /* Noor design tokens — docs/design-system.md
-   Dark-first. There is no light theme. */
+   Soft dark, like ChatGPT: nothing pitch black, nothing stark white. There is
+   no light theme. docs/superpowers/specs/2026-10-25-soft-dark-redesign-design.md */
 @theme {
-  --color-ink: #0b0b0b;
-  --color-raised: #141414;
-  --color-line: #242424;
-  --color-muted: #8a8a8a;
-  --color-paper: #f5f5f5;
+  --color-ink: #212121;
+  --color-raised: #2f2f2f;
+  --color-line: #3a3a3a;
+  --color-muted: #9b9b9b;
+  --color-paper: #ececec;
   --color-chalk: #ffffff;
-  --color-chalk-dim: #bdbdbd;
+  --color-chalk-dim: #d9d9d9;
   --color-alert: #e8674a;
 
   /* Text on the chalk field. SOLID values, not ink at an alpha — alpha-blended
      text composites against the background and renders soft. These are the same
      hues, precomputed, and they stay crisp. */
-  --color-on-chalk: #0b0b0b;
+  --color-on-chalk: #0d0d0d;
   --color-on-chalk-mute: #6b6b6b;
 
-  /* Loaded from Google Fonts in app/layout.tsx */
-  --font-display: "Fredoka", ui-sans-serif, system-ui, sans-serif;
+  /* Inter is the only typeface. --font-display stays as a name so titles keep
+     their class; it is Inter, and weight + size carry the hierarchy. */
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
   /* shadcn / AI Elements semantic tokens, aliased onto the Noor palette.
@@ -38,9 +40,9 @@
   --color-accent-foreground: var(--color-paper);
   --color-ring: var(--color-chalk);
 
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
+  --radius-sm: 10px; /* thumbnails */
+  --radius-md: 12px; /* inputs, the save box, search */
+  --radius-lg: 16px; /* cards */
 
   --ease-noor: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -59,6 +61,9 @@
     font-family: var(--font-sans);
     /* Inter is a variable font with an optical size axis (14..32) */
     font-optical-sizing: auto;
+    /* every surface is dark now, so light-on-dark smoothing is the default */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   /* Grayscale smoothing thins strokes — right for light-on-dark, wrong for
@@ -67,14 +72,6 @@
   .on-dark {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  /* Fredoka is variable on width (75..125) as well as weight. Tailwind's
-     font-display utility only sets family, so pin the axis here — both rules
-     apply, they set different properties. */
-  .font-display {
-    font-optical-sizing: auto;
-    font-variation-settings: "wdth" 100;
   }
 
   /* One pill for every button in the product. Padding is in `em`, so the

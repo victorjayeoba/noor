@@ -50,7 +50,7 @@ export default function Interests() {
   return (
     <main className="on-dark flex min-h-[100svh] flex-col bg-ink px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(3rem,env(safe-area-inset-top))]">
       <div className="mx-auto flex w-full max-w-[30rem] flex-1 flex-col">
-        <h1 className="font-display text-[34px] font-semibold leading-[1.05] tracking-[-0.02em] text-paper">
+        <h1 className="font-display text-[30px] font-semibold leading-[1.1] tracking-[-0.02em] text-paper">
           what do you save?
         </h1>
         <p className="mt-3 text-[17px] leading-[1.5] text-muted">
@@ -67,7 +67,7 @@ export default function Interests() {
                 aria-pressed={on}
                 disabled={!on && full}
                 onClick={() => toggle(i)}
-                className={`btn-pill text-[17px] ${on ? "bg-paper text-ink" : "bg-raised text-paper"} disabled:opacity-35`}
+                className={`btn-pill text-[17px] ${on ? "bg-paper text-ink" : "bg-raised text-paper disabled:opacity-35"}`}
               >
                 {i}
               </button>
@@ -85,7 +85,7 @@ export default function Interests() {
             type="button"
             onClick={next}
             disabled={sel.length < MIN || sel.length > MAX || saving}
-            className="btn-pill w-full bg-chalk text-[20px] text-ink disabled:opacity-35"
+            className="btn-pill min-h-14 w-full bg-chalk text-[20px] text-ink disabled:opacity-35"
           >
             {saving ? "Saving…" : "Continue"}
           </button>

@@ -48,12 +48,13 @@ r.post("/items", requireUser, async (req, res) => {
 
 // --- reading ------------------------------------------------------------------
 
+// Today is the plan: action points only. know lives in Saves and never nags.
 const open = (userId: string) => and(
-  eq(items.userId, userId), eq(items.status, "ready"), inArray(items.door, ["watch", "do"]),
+  eq(items.userId, userId), eq(items.status, "ready"), eq(items.door, "do"),
   isNull(items.doneAt), isNull(items.dismissedAt),
 );
 
-/** product.md "Ranking on Today". A SELECT with an ORDER BY — no model call. */
+/** product.md "Ranking on Today": deadlines first, soonest first, then interests × age. No model call. */
 r.get("/today", requireUser, async (_req, res) => {
   const { user: u, streak } = await streakFor(uid(res));
   const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(items).where(open(u.id));

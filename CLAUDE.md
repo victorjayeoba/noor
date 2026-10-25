@@ -14,29 +14,37 @@ disagree, product.md wins, and this file gets fixed.
 
 ---
 
-## The three doors
+## The two doors
 
 Every save lands in exactly one. The AI decides, per save. Every feature must
 serve the loop; if it serves none, it does not ship.
 
 | Door | Meaning | The tick |
 |---|---|---|
-| **watch** | you need to consume this | `▢ watched it` |
-| **do** | you need to act on this | `▢ did it` |
+| **do** | there is an action point: something to do in the world | `◯ done` |
 | **know** | nothing is owed | none — it never nags |
 
-**A deadline is a property of a `do`, not a fourth door.** Dated `do`s come
-first on Today, in date order. Undated ones rank by your interests × how long
-they have sat. A `watch` or `do` untouched for 14 days drains to `know`, so the
-list empties instead of rotting.
+**There is no "watch" (retired 2026-10-25).** Noor watches the video *for* you:
+the read extracts the action point, **why it matters** (`summary`) and up to
+3 **key points** (`key_points`), so nobody needs to go back and rewatch. If the
+only possible action is "watch it", the save is a `know`, with its key points.
+`docs/superpowers/specs/2026-10-25-action-points-design.md`.
+
+**A deadline is a property of a `do`, not a door.** Today is **the plan**:
+action points only, dated `do`s first in date order, then undated ones by your
+interests × how long they have sat. A `do` untouched for 14 days drains to
+`know`, so the list empties instead of rotting. Every Today card has a noor
+**owl** that opens a chat about that save.
 
 Today shows **3 things** (up to 7 when the backlog is deep). Every item has a
 tick and **"not for me"**. The streak counts days with ≥1 done. Dismissing
 everything, or having nothing to do, holds the streak; ignoring the list
 breaks it.
 
-Tabs: **Today · Bookmarks · Settings**. Chat is a fourth tab only once there is
-enough saved to chat with (phase 2, `docs/memory.md`).
+Tabs: **Today · Chat · Settings**. Bookmarks is not a tab; it opens from
+Settings ("Your saves"). Chat ("Ask noor", also in the Today **+** menu) is
+retrieval over your own saves, phase 2 (`docs/memory.md`). The tab and screen
+exist; the RAG behind them is the next spec.
 
 ---
 

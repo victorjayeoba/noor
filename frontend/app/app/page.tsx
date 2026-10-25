@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
+import { createChat } from "@/lib/chat";
 import { ItemCard } from "@/components/noor/item-card";
 import { UsefulPrompt } from "@/components/noor/useful-prompt";
 import { Streak } from "@/components/noor/streak";
@@ -9,17 +11,25 @@ import { TodaySave } from "@/components/noor/today-save";
 import { dismiss, getError, refresh, setUseful, subscribe, tick, today } from "@/lib/db";
 import { daysUntil } from "@shared/date";
 
-// Today — the home. product.md "Today", plan Task 14 row 5.
+// Today — the plan. Action points only: deadlines first, soonest first, then the
+// rest by interests × age. docs/superpowers/specs/2026-10-25-action-points-design.md
 //
-// The server ranks (dated first, then interests × age) and decides how many;
-// this screen only renders the order it is given. The tick is the one primary
-// action. "Not for me" is first-class and costs nothing. After a tick, "was it
-// useful?" is asked once for that item, and can be skipped.
+// The server ranks and decides how many; this screen only renders the order it
+// is given. The tick is the one primary action. "Not for me" is first-class and
+// costs nothing. The owl opens a chat with noor about that save. After a tick,
+// "was it useful?" is asked once for that item, and can be skipped.
 
 export default function Today() {
+  const router = useRouter();
   const t = useSyncExternalStore(subscribe, today, () => null);
   const error = useSyncExternalStore(subscribe, getError, () => null);
   const [asking, setAsking] = useState<string | null>(null); // item id awaiting "was it useful?"
+
+  /** The owl: a chat about this save. If it can't be created, open a plain chat. */
+  async function askAbout(itemId: string) {
+    const id = await createChat(itemId).catch(() => null);
+    router.push(id ? `/app/chat/${id}` : "/app/chat");
+  }
 
   if (!t)
     return error ? (
@@ -33,10 +43,10 @@ export default function Today() {
       // Loading: the shape of the list, still. Nothing pulses — a shimmer is
       // not one of the meanings in docs/motion.md.
       <div className="mx-auto max-w-[640px] px-5 pt-[max(1rem,env(safe-area-inset-top))]">
-        <h1 className="font-display text-[32px] leading-[1.05] text-paper">today</h1>
+        <h1 className="font-display text-[28px] font-semibold leading-[1.05] tracking-[-0.02em] text-paper">today</h1>
         <div className="mt-8 space-y-3" aria-busy>
           {[0, 1, 2].map((n) => (
-            <div key={n} className="h-[108px] rounded-md bg-raised" />
+            <div key={n} className="h-[108px] rounded-lg bg-raised" />
           ))}
         </div>
       </div>
@@ -51,9 +61,10 @@ export default function Today() {
   })?.id;
 
   return (
-    <div className="mx-auto max-w-[640px] px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-6">
+    <div className="mx-auto max-w-[640px] px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-24">
+      {/* pb-24: room so the floating + never covers the last card */}
       <header className="flex items-start justify-between">
-        <h1 className="font-display text-[32px] leading-[1.05] text-paper">today</h1>
+        <h1 className="font-display text-[28px] font-semibold leading-[1.05] tracking-[-0.02em] text-paper">today</h1>
         <Streak count={t.streak} />
       </header>
 
@@ -87,6 +98,7 @@ export default function Today() {
               setAsking(item.id);
             }}
             onDismiss={() => void dismiss(item.id)}
+            onAsk={() => void askAbout(item.id)}
           />
         ))}
       </div>
@@ -98,9 +110,7 @@ export default function Today() {
         />
       )}
 
-      <div className="mt-8">
-        <TodaySave />
-      </div>
+      <TodaySave />
     </div>
   );
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { BookmarkIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import { Streak } from "@/components/noor/streak";
 import { deleteAccount, me, rotateCaptureToken, signOut, updateMe } from "@/lib/auth";
 import { disablePush, enablePush, pushEnabled } from "@/lib/push";
@@ -15,7 +17,7 @@ function Section({ label, children }: { label: string; children: React.ReactNode
   return (
     <section className="mt-8">
       <h2 className="mb-2 px-1 text-[12px] font-semibold tracking-[0.12em] text-muted">{label}</h2>
-      <div className="rounded-md bg-raised px-4 py-3.5">{children}</div>
+      <div className="rounded-lg bg-raised px-4 py-3.5">{children}</div>
     </section>
   );
 }
@@ -143,7 +145,7 @@ export default function Settings() {
     <div className="mx-auto max-w-[640px] px-4 pt-[max(1.25rem,env(safe-area-inset-top))]">
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-[28px] font-semibold text-paper">Settings</h1>
+          <h1 className="font-display text-[28px] font-semibold tracking-[-0.02em] text-paper">Settings</h1>
           <p className="mt-1 truncate text-[14px] text-muted">{user.email}</p>
         </div>
         <Streak count={user.streak} />
@@ -154,6 +156,16 @@ export default function Settings() {
           {error}
         </p>
       )}
+
+      {/* Bookmarks is not a tab: this is its way in. */}
+      <Link
+        href="/app/bookmarks"
+        className="mt-6 flex items-center gap-3 rounded-lg bg-raised px-4 py-3.5 active:bg-raised/70"
+      >
+        <BookmarkIcon aria-hidden className="size-5 text-paper" />
+        <span className="flex-1 text-[16px] text-paper">Your saves</span>
+        <ChevronRightIcon aria-hidden className="size-4 text-muted" />
+      </Link>
 
       <Section label="NAME">
         <input
@@ -180,7 +192,7 @@ export default function Settings() {
                 aria-pressed={on}
                 disabled={on ? atMin : atMax}
                 onClick={() => toggleInterest(i)}
-                className={`btn-pill text-[14px] ${on ? "bg-paper text-ink" : "border border-line text-muted"}`}
+                className={`btn-pill text-[14px] ${on ? "bg-paper text-ink disabled:opacity-100" : "bg-ink text-muted"}`}
               >
                 {i}
               </button>

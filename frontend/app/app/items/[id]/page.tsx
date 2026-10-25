@@ -3,7 +3,7 @@
 import { use, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import NumberFlow from "@number-flow/react";
-import { ArrowUpRightIcon, ChevronLeftIcon } from "@heroicons/react/24/outline";
+import { ArrowUpRightIcon, CheckIcon, ChevronLeftIcon } from "@heroicons/react/24/outline";
 import ScrambleIn from "@/components/fancy/text/scramble-in";
 import { DOOR_LABEL } from "@/components/noor/item-card";
 import { UsefulPrompt } from "@/components/noor/useful-prompt";
@@ -34,7 +34,7 @@ import type { Door } from "@shared/types";
 // is edited in place — tap the words, change them, leave. Primary action: the
 // tick on watch/do; "remind me" on a know once the user asks for it.
 
-const TICK_LABEL = { watch: "watched it", do: "did it" } as const;
+const TICK_LABEL = { watch: "done", do: "done" } as const; // watch retired 2026-10-25
 
 /** Text that is also its own editor. Commits on blur or Enter; Escape reverts. */
 function Editable({
@@ -152,7 +152,7 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
 
       {thumb && (
         // eslint-disable-next-line @next/next/no-img-element -- cookie-authed API path, not optimisable
-        <img src={thumb} alt="" className="mt-3 max-h-[56svh] w-full rounded-md bg-raised object-cover" />
+        <img src={thumb} alt="" className="mt-3 max-h-[56svh] w-full rounded-lg bg-raised object-cover" />
       )}
 
       <p className="mt-5 text-[13px] text-muted">
@@ -180,9 +180,34 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
         </section>
       ) : null}
 
+      {/* What noor pulled out so you never need to rewatch it: why it matters, then the key points. */}
+      {!reading && !failed && (item.summary || (item.keyPoints?.length ?? 0) > 0) && (
+        <section className="mt-6">
+          {item.summary && (
+            <>
+              <p className="text-[13px] text-muted">why it matters</p>
+              <p className="mt-1 text-[15px] leading-[1.5] text-paper/90">{item.summary}</p>
+            </>
+          )}
+          {item.keyPoints && item.keyPoints.length > 0 && (
+            <>
+              <p className={`text-[13px] text-muted ${item.summary ? "mt-4" : ""}`}>key points</p>
+              <ul className="mt-1 space-y-1.5">
+                {item.keyPoints.map((k) => (
+                  <li key={k} className="flex gap-2.5 text-[15px] leading-[1.45] text-paper/90">
+                    <span aria-hidden className="mt-[0.6em] size-1 shrink-0 rounded-full bg-muted" />
+                    {k}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
+
       {/* The deadline, with where it came from. Only ever a date the source — or the user — stated. */}
       {item.dueAt && days !== null && (
-        <section className="mt-6 rounded-md bg-raised px-4 py-3">
+        <section className="mt-6 rounded-lg bg-raised px-4 py-3">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-[15px] text-paper">closes {formatDate(new Date(item.dueAt))}</p>
             <p className="tabular text-[15px] text-paper">
@@ -288,9 +313,9 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
               void tick(item.id);
               setAsking(true);
             }}
-            className="btn-pill w-full bg-chalk text-[17px] text-ink"
+            className="btn-pill min-h-14 w-full bg-chalk text-[17px] text-ink"
           >
-            <span aria-hidden className="size-4 rounded-[3px] border-[1.5px] border-ink" />
+            <CheckIcon aria-hidden className="size-[18px]" strokeWidth={2.5} />
             {TICK_LABEL[door as "watch" | "do"]}
           </button>
         )}
@@ -331,7 +356,7 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
                 aria-label="The action"
                 className="w-full rounded-md bg-raised px-4 py-3 text-[16px] text-paper outline-none placeholder:text-muted"
               />
-              <button type="submit" disabled={!remindText.trim()} className="btn-pill mt-3 w-full bg-chalk text-[17px] text-ink">
+              <button type="submit" disabled={!remindText.trim()} className="btn-pill mt-3 min-h-14 w-full bg-chalk text-[17px] text-ink">
                 remind me
               </button>
               <button

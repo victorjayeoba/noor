@@ -80,7 +80,7 @@ export default function FirstSave() {
 
 function Title({ children }: { children: string }) {
   return (
-    <h1 className="mt-10 font-display text-[34px] font-semibold leading-[1.05] tracking-[-0.02em] text-paper">
+    <h1 className="mt-10 font-display text-[30px] font-semibold leading-[1.1] tracking-[-0.02em] text-paper">
       {children}
     </h1>
   );
@@ -100,7 +100,7 @@ function Foot({ error, children }: { error?: string | null; children: React.Reac
   );
 }
 
-const PRIMARY = "btn-pill w-full bg-chalk text-[20px] text-ink disabled:opacity-35";
+const PRIMARY = "btn-pill min-h-14 w-full bg-chalk text-[20px] text-ink disabled:opacity-35";
 const SECONDARY = "mt-5 w-full text-center text-[16px] text-muted underline underline-offset-4";
 
 /** A Shortcuts screenshot beside its instruction. Placeholder until SHOTS has a src. */

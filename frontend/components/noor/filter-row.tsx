@@ -8,8 +8,7 @@ import type { Filter } from "@shared/types";
 const FILTERS: [Filter, string][] = [
   ["all", "all"],
   ["deadlines", "deadlines"],
-  ["do", "to do"],
-  ["watch", "to watch"],
+  ["do", "to do"], // "to watch" retired 2026-10-25: a video is a to-do or a saved
   ["know", "saved"],
 ];
 

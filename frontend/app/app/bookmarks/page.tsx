@@ -31,7 +31,7 @@ function Remind({ onSave, onCancel }: { onSave: (action: string) => void; onCanc
         e.preventDefault();
         if (action.trim()) onSave(action.trim());
       }}
-      className="mt-1 rounded-md bg-raised px-4 py-3"
+      className="mt-1 rounded-lg bg-raised px-4 py-3"
     >
       <label className="block text-[13px] text-muted" htmlFor="remind-action">
         What should you do with it?
@@ -43,7 +43,7 @@ function Remind({ onSave, onCancel }: { onSave: (action: string) => void; onCanc
         onChange={(e) => setAction(e.target.value)}
         placeholder="e.g. Cook this on Sunday"
         maxLength={200}
-        className="mt-2 w-full rounded-sm bg-ink px-3 py-2 text-[15px] text-paper outline-none placeholder:text-muted focus:ring-1 focus:ring-line"
+        className="mt-2 w-full rounded-md bg-ink px-3 py-2 text-[15px] text-paper outline-none placeholder:text-muted focus:ring-1 focus:ring-line"
       />
       <div className="mt-3 flex items-center gap-4 text-[14px]">
         <button type="submit" disabled={!action.trim()} className="text-paper underline-offset-4 hover:underline disabled:text-muted">
@@ -90,7 +90,7 @@ export default function Bookmarks() {
     body = (
       <div aria-busy className="mt-4 space-y-2.5">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-[80px] rounded-md bg-raised" />
+          <div key={i} className="h-[80px] rounded-lg bg-raised" />
         ))}
       </div>
     );
@@ -128,7 +128,7 @@ export default function Bookmarks() {
 
   return (
     <div className="mx-auto max-w-[640px] px-4 pt-[max(1.25rem,env(safe-area-inset-top))]">
-      <h1 className="font-display text-[28px] font-semibold text-paper">Bookmarks</h1>
+      <h1 className="font-display text-[28px] font-semibold tracking-[-0.02em] text-paper">Bookmarks</h1>
 
       <div className="mt-4 flex items-center gap-2 rounded-full bg-raised px-4 py-2.5">
         <MagnifyingGlassIcon className="size-5 shrink-0 text-muted" />

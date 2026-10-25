@@ -2,22 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SunIcon, BookmarkIcon, Cog6ToothIcon } from "@heroicons/react/24/outline";
+import { SunIcon, ChatBubbleOvalLeftEllipsisIcon, Cog6ToothIcon } from "@heroicons/react/24/outline";
 import {
   SunIcon as SunSolid,
-  BookmarkIcon as BookmarkSolid,
+  ChatBubbleOvalLeftEllipsisIcon as ChatSolid,
   Cog6ToothIcon as CogSolid,
 } from "@heroicons/react/24/solid";
 
-// Today · Bookmarks · Settings — product.md "Screens". Chat is not a tab in v1;
-// deadlines are a filter inside Bookmarks, not a fourth tab.
+// Today · Chat · Settings. Chat is "Ask noor": retrieval over your own saves
+// (docs/memory.md, phase 2). The tab and screen exist now; the answers come
+// with the RAG work. Bookmarks is not a tab: it opens from Settings ("Your
+// saves"), and keeps its deadline filter and search.
 //
 // Outline by default, solid when active: a fill reads as "here" faster than a
 // colour change does.
 
 const TABS = [
   { href: "/app", label: "Today", Icon: SunIcon, Active: SunSolid },
-  { href: "/app/bookmarks", label: "Bookmarks", Icon: BookmarkIcon, Active: BookmarkSolid },
+  { href: "/app/chat", label: "Chat", Icon: ChatBubbleOvalLeftEllipsisIcon, Active: ChatSolid },
   { href: "/app/settings", label: "Settings", Icon: Cog6ToothIcon, Active: CogSolid },
 ];
 

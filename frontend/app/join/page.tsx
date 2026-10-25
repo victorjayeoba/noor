@@ -58,7 +58,7 @@ const offline = (e: unknown) => e instanceof TypeError;
 export default function Join({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
   const router = useRouter();
   const { mode: start } = use(searchParams);
-  const [mode, setMode] = useState<Mode>(start === "forgot" ? "forgot" : "up");
+  const [mode, setMode] = useState<Mode>(start === "forgot" ? "forgot" : start === "in" ? "in" : "up");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState<null | "form">(null);
@@ -137,7 +137,7 @@ export default function Join({ searchParams }: { searchParams: Promise<{ mode?: 
               type="button"
               disabled
               aria-disabled
-              className="btn-pill mt-10 w-full cursor-not-allowed bg-paper text-[18px] text-ink opacity-50"
+              className="btn-pill mt-10 min-h-14 w-full cursor-not-allowed bg-raised text-[18px] text-muted"
             >
               <GoogleG className="size-5" />
               Google · coming soon
@@ -185,7 +185,7 @@ export default function Join({ searchParams }: { searchParams: Promise<{ mode?: 
           <button
             type="submit"
             disabled={busy !== null}
-            className="btn-pill mt-3 w-full bg-chalk text-[20px] text-ink"
+            className="btn-pill mt-3 min-h-14 w-full bg-chalk text-[20px] text-ink"
           >
             {busy === "form" ? (mode === "forgot" ? "Sending…" : "Opening…") : copy.action}
           </button>

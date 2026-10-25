@@ -198,6 +198,7 @@ export async function addItem(input: { text: string; note?: string }): Promise<R
     status: "reading",
     title: input.text.slice(0, 80),
     summary: null,
+    keyPoints: null,
     tags: null,
     door: null,
     action: null,

@@ -8,6 +8,8 @@ export const INTERESTS = [
 ] as const;
 export type Interest = (typeof INTERESTS)[number];
 
+// "watch" is retired (2026-10-25): a video becomes a do with its key points, or
+// a know. It stays in the type only so a row read before the change still renders.
 export type Door = "watch" | "do" | "know";
 export type Status = "pending" | "reading" | "ready" | "failed";
 export type Filter = "all" | "deadlines" | "do" | "watch" | "know";
@@ -25,7 +27,8 @@ export type ItemDTO = {
   userNote: string | null;
   status: Status;
   title: string;
-  summary: string | null;
+  summary: string | null;   // why it matters, one sentence
+  keyPoints: string[] | null; // up to 3 takeaways
   tags: string[] | null;
   door: Door | null;        // null = degraded read; render as know
   action: string | null;
@@ -52,3 +55,20 @@ export type Me = {
 };
 
 export type TodayDTO = { items: ItemDTO[]; streak: number; backlog: number };
+
+// --- Ask noor -----------------------------------------------------------------
+// docs/superpowers/specs/2026-10-25-ask-noor-chat-design.md §7
+
+export type ChatSummaryDTO = { id: string; title: string; updatedAt: string };
+
+/** content keeps [#n] citation markers; `items` are the cited saves, in order. */
+export type ChatMessageDTO = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  createdAt: string;
+  items: ItemDTO[];
+};
+
+/** origin: the save this chat is about, when opened from a card's owl button. */
+export type ChatDTO = { id: string; title: string; origin: ItemDTO | null; messages: ChatMessageDTO[] };
