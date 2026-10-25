@@ -2,7 +2,7 @@
 
 import { sql } from "drizzle-orm";
 import {
-  pgTable, uuid, text, integer, bigint, boolean, date, timestamp, index, uniqueIndex, unique,
+  pgTable, uuid, text, integer, bigint, boolean, date, timestamp, index, uniqueIndex, unique, jsonb,
 } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
@@ -70,6 +70,10 @@ export const items = pgTable(
     dateLabel: text("date_label"),           // the exact source phrase
     sourceUrl: text("source_url"),           // the official page the deadline was confirmed on
     requirements: text("requirements").array(),
+    // what you need to act: [{ label, url, foundBy: "post" | "search" }]. A
+    // "search" link was found on the web, never stated by the post — shown as such.
+    links: jsonb("links").$type<{ label: string; url: string; foundBy: "post" | "search" }[]>(),
+    effort: text("effort"),                  // quick (≤15 min) | medium (≤2 h) | big — for Today's quick wins
 
     // what you did about it
     doneAt: timestamp("done_at", { withTimezone: true }),

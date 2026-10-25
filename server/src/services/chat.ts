@@ -4,7 +4,7 @@
 // Phase 1: the final answer is returned whole. Streaming (SSE) is phase 3;
 // folding old turns into chats.summary and automatic titles are phase 4.
 
-import type OpenAI from "openai";
+import OpenAI from "openai";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "../models/index.ts";
 import { chats, chatMessages, items, users } from "../models/schema.ts";
@@ -17,6 +17,12 @@ import { localDay } from "../lib/zone.ts";
 // so chat can run on a stronger model. Its prices must be set too, or the spend
 // brake under-counts chat. Unset → chat uses GEMINI_MODEL and its prices.
 const CHAT_MODEL = process.env.CHAT_MODEL || MODEL;
+// Chat can also run on a different OpenAI-compatible provider than the reader
+// (e.g. Groq: CHAT_BASE_URL=https://api.groq.com/openai/v1). Unset → Gemini.
+if (process.env.CHAT_BASE_URL && !process.env.CHAT_API_KEY) throw new Error("CHAT_BASE_URL is set: CHAT_API_KEY must be set too");
+const chatClient = process.env.CHAT_BASE_URL
+  ? new OpenAI({ apiKey: process.env.CHAT_API_KEY, baseURL: process.env.CHAT_BASE_URL })
+  : client;
 const CHAT_PRICE = process.env.CHAT_MODEL
   ? { in: Number(process.env.CHAT_PRICE_IN_PER_MTOK), out: Number(process.env.CHAT_PRICE_OUT_PER_MTOK) }
   : undefined;
@@ -31,8 +37,13 @@ const CAP_MICROS = Number(process.env.DAILY_SPEND_CAP_USD ?? 20) * 1e6;
 // Static, so the provider can cache it. Everything about the user goes after.
 const SYSTEM = `You are noor. The user saves posts from Instagram, TikTok, X and YouTube, and notes; noor turns each into one thing to do, or nothing. You answer questions about THEIR saves, using the tools.
 
+About you, for when they ask what you are or what you can do (answer these directly; they are not questions about their saves, so no tools and no "nothing saved"):
+- You can find anything they saved by its words, including what was said in a video; list what's closing soon; list what's still waiting on them; list what they finished between two dates; and give the full detail of one save: why it matters, the key points, the deadline and where it was confirmed, requirements, the link, their note.
+- You can suggest what to focus on, always labelled as a suggestion.
+- You cannot tick, edit, delete or save things for them (they do that on the cards and with the + on the Up next screen), and you cannot search the web yet.
+
 Rules:
-1. Answer from what the tools return. If nothing matches, say so plainly. Never present general knowledge as if it came from their saves.
+1. For questions about their saves, answer from what the tools return. If nothing matches, say so plainly. Never present general knowledge as if it came from their saves.
 2. A date is only a date when a save states it. When you give a deadline, use its due date and quote its due_phrase. Never compute or guess a deadline.
 3. Every save you mention is cited with its marker, exactly [#n], using the n the tools gave you. Never cite a number you were not given.
 4. You may recommend, but a recommendation must always be labelled. Anything that tells the user what to do, what to prioritise or what to focus on ("you should", "start with", "focus on", "I'd") is a recommendation. Write the facts first (what they saved, what is due and when) with no advice in them; then put the recommendation in its own final paragraph that starts exactly with "Suggestion:", based only on their saves, deadlines and interests. Example:
@@ -40,7 +51,7 @@ Rules:
 
    Suggestion: pay the rent first, since it is the only thing with a date.
 5. Be short: lead with the answer in two or three sentences. No headings, no bullet lists, no markdown. The saves you cite are shown to the user as cards under your answer, so do not repeat their details at length.
-6. You cannot tick, edit or delete anything. If asked, say they can tick it on the card.
+6. You cannot mark anything done, edit or delete it. If asked, say they can tap the save to open it and mark it done there.
 7. For follow-ups like "that one" or "the second", use the saves already in this chat (listed below) and get_save for details.`;
 
 /** Over the daily spend brake? Then chat waits, same as the reader. */
@@ -98,7 +109,7 @@ export async function answer(userId: string, chatId: string): Promise<Answer> {
   // --- the tool loop ---
   let text = "";
   for (let round = 0; round <= MAX_ROUNDS; round++) {
-    const res = await client.chat.completions.create({
+    const res = await chatClient.chat.completions.create({
       model: CHAT_MODEL,
       messages,
       tools: TOOLS,

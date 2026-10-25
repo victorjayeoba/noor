@@ -2,6 +2,24 @@
 // countdown in onboarding is the product's whole pitch, so it has to be true.
 // Self-check: `pnpm check` from the repo root.
 
+/**
+ * Rule 9's last line of defence: does a deadline's source phrase actually name
+ * a date? "applications close 3 November", "due 30/09", "tomorrow", "this
+ * Friday" do. "before it closes", "soon", "this month" do not — a model that
+ * returns a date for those invented it. Checked in code, because the prompt
+ * already forbids it and a model still did it (2026-10-25).
+ */
+export function statesADate(phrase: string | null | undefined): boolean {
+  if (!phrase) return false;
+  const p = phrase.toLowerCase();
+  return (
+    /\d/.test(p) ||
+    /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\b/.test(p) ||
+    /\b(mon|tues?|wed(nes)?|thu(rs)?|fri|sat(ur)?|sun)(day)?\b/.test(p) ||
+    /\b(today|tonight|tomorrow|midnight)\b/.test(p)
+  );
+}
+
 export type ParsedDate = {
   date: Date;
   /** the exact phrase the date came from — the highlighter sweeps this */

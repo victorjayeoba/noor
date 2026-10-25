@@ -1,7 +1,7 @@
 // /capture, /today, /items — saving, reading and acting on items.
 
 import { Router, type Request, type Response } from "express";
-import { and, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, isNull, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../models/index.ts";
 import { items, users } from "../models/schema.ts";
@@ -55,16 +55,18 @@ const open = (userId: string) => and(
 );
 
 /** product.md "Ranking on Today": deadlines first, soonest first, then interests × age. No model call. */
+// The plan is grouped on the client (due this week · quick wins · your goals ·
+// coming up), so this returns the ranked open action points, not a fixed 3.
+// ponytail: top 30. A backlog past that is what the 14-day drain is for.
 r.get("/today", requireUser, async (_req, res) => {
   const { user: u, streak } = await streakFor(uid(res));
   const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(items).where(open(u.id));
-  const shown = 3 + Math.min(Math.floor(n / 10), 4); // 3 at rest, 7 at a 40-item backlog
   const rows = await db.select().from(items).where(open(u.id)).orderBy(
     sql`${items.dueAt} asc nulls last`,
     sql`(case when ${items.tags} && (select interests from users where id = ${u.id}) then 2 else 1 end)
         * least(extract(epoch from now() - ${items.createdAt}) / 86400, 14) desc`,
-  ).limit(shown);
-  res.json({ items: rows, streak: streak.count, backlog: n });
+  ).limit(30);
+  res.json({ items: rows, streak: streak.count, backlog: n, interests: u.interests });
 });
 
 const Filter = z.enum(["all", "deadlines", "do", "watch", "know"]).catch("all");

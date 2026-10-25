@@ -134,7 +134,7 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
         <Empty
           title="not here"
           line="This save doesn't exist, or it was deleted."
-          action={{ label: "Back to Today", href: "/app" }}
+          action={{ label: "Back to Up next", href: "/app" }}
         />
       </div>
     );
@@ -205,6 +205,42 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
         </section>
       )}
 
+      {/* What you need to act: the page to do it on, and what that page asks for.
+          A link found by web search says so — it was never stated by the post. */}
+      {!reading && !failed && ((item.links?.length ?? 0) > 0 || (item.requirements?.length ?? 0) > 0) && (
+        <section className="mt-6">
+          <p className="text-[13px] text-muted">what you need</p>
+          {item.links?.map((l) => (
+            <a
+              key={l.url}
+              href={l.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 flex items-center gap-3 rounded-lg bg-raised px-4 py-3"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] text-paper">{l.label}</span>
+                <span className="block truncate text-[13px] text-muted">
+                  {host(l.url)}
+                  {l.foundBy === "search" && " · found by search"}
+                </span>
+              </span>
+              <ArrowUpRightIcon aria-hidden className="size-4 shrink-0 text-muted" />
+            </a>
+          ))}
+          {item.requirements && item.requirements.length > 0 && (
+            <ul className="mt-3 space-y-1.5">
+              {item.requirements.map((r) => (
+                <li key={r} className="flex gap-2.5 text-[15px] leading-[1.45] text-paper/90">
+                  <span aria-hidden className="mt-[0.6em] size-1 shrink-0 rounded-full bg-muted" />
+                  {r}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
       {/* The deadline, with where it came from. Only ever a date the source — or the user — stated. */}
       {item.dueAt && days !== null && (
         <section className="mt-6 rounded-lg bg-raised px-4 py-3">
@@ -233,16 +269,6 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
               confirmed at {host(item.sourceUrl)}
               <ArrowUpRightIcon className="size-3.5" />
             </a>
-          )}
-          {item.requirements && item.requirements.length > 0 && (
-            <>
-              <p className="mt-3 text-[13px] text-muted">you&apos;ll need</p>
-              <ul className="mt-1 list-disc space-y-1 pl-5 text-[15px] leading-[1.45] text-paper">
-                {item.requirements.map((r) => (
-                  <li key={r}>{r}</li>
-                ))}
-              </ul>
-            </>
           )}
         </section>
       )}
@@ -320,7 +346,7 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
           </button>
         )}
         {item.doneAt && <p className="text-[14px] text-muted">done · {formatDate(new Date(item.doneAt))}</p>}
-        {item.dismissedAt && !item.doneAt && <p className="text-[14px] text-muted">not for you · off Today</p>}
+        {item.dismissedAt && !item.doneAt && <p className="text-[14px] text-muted">not for you · off Up next</p>}
         {asking && (
           <div className="mt-3">
             <UsefulPrompt

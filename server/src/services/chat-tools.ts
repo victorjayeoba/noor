@@ -38,6 +38,7 @@ function compact(ctx: ToolCtx, r: ItemRow) {
     door: r.door ?? "know",
     due: day(r.dueAt, ctx.tz),
     due_phrase: r.dateLabel,
+    effort: r.effort, // quick ≤15 min · medium ≤2 h · big
     done: r.doneAt ? day(r.doneAt, ctx.tz) : null,
     not_for_me: Boolean(r.dismissedAt),
   };
@@ -123,6 +124,8 @@ async function getSave(ctx: ToolCtx, raw: unknown) {
     date_confidence: r.dateConfidence,
     deadline_confirmed_at: r.sourceUrl, // the official page the date was checked against
     requirements: r.requirements,
+    // where to act: "post" links came from the post, "search" ones were found on the web — say so
+    action_links: r.links,
     link: r.url,
     author: r.author,
     platform: r.source,
@@ -172,7 +175,7 @@ export const TOOLS: OpenAI.Chat.ChatCompletionTool[] = [
     "The user's open to-dos with a stated deadline in the next N days, soonest first. Use for 'what's closing', 'what's due', 'what am I about to miss'.",
     { within_days: { type: "integer", description: "1-60, default 14" } }, ["within_days"]),
   fn("list_open",
-    "The user's open action points, ranked like their Today plan. Use for 'what should I do', 'what's left'.",
+    "The user's open action points, ranked like their Up next screen. Use for 'what should I do', 'what's left'.",
     { limit: { type: "integer", description: "max rows, up to 20" } }),
   fn("list_done",
     "Saves the user ticked as done between two dates (inclusive, YYYY-MM-DD in their timezone).",

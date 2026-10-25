@@ -12,20 +12,40 @@ export const sendMessage = (id: string, text: string) =>
   api<{ message: ChatMessageDTO }>(`/chats/${id}/messages`, { method: "POST", body: JSON.stringify({ text }) })
     .then((r) => r.message);
 
+export type Block =
+  | { kind: "text"; text: string; suggestion: boolean }
+  | { kind: "list"; items: string[] };
+
+const BULLET = /^\s*(?:[-*•]|\d+[.)])\s+/;
+
 /**
- * An answer's text split into paragraphs, citation markers removed (the cited
- * saves show as cards instead). A paragraph starting "Suggestion:" is a
- * recommendation, and is rendered as one — the model is told to label every
- * suggestion this way (spec §5, rule 4).
+ * An answer's text as blocks, citation markers removed (the cited saves show as
+ * cards instead). The model is told to write plain prose, but it sometimes
+ * writes "* item" bullets anyway, so lines that start with a bullet become a
+ * list rather than leaking raw asterisks. A paragraph starting "Suggestion:" is
+ * a recommendation and is rendered as one (spec §5, rule 4).
  */
-export function paragraphs(content: string): { text: string; suggestion: boolean }[] {
-  return content
-    .replace(/\s*\[#\d{1,4}\]/g, "")
-    .split(/\n\s*\n/)
-    .map((p) => p.trim())
-    .filter(Boolean)
-    .map((p) => {
-      const suggestion = /^suggestion:/i.test(p);
-      return { text: suggestion ? p.replace(/^suggestion:\s*/i, "") : p, suggestion };
-    });
+export function blocks(content: string): Block[] {
+  const out: Block[] = [];
+  const paras = content.replace(/\s*\[#\d{1,4}\]/g, "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  for (const p of paras) {
+    const lines = p.split("\n").map((l) => l.trim()).filter(Boolean);
+    // a run of bullet lines (possibly after a lead-in line) becomes a list
+    const firstBullet = lines.findIndex((l) => BULLET.test(l));
+    if (firstBullet >= 0 && lines.slice(firstBullet).every((l) => BULLET.test(l))) {
+      if (firstBullet > 0) out.push({ kind: "text", text: lines.slice(0, firstBullet).join("\n"), suggestion: false });
+      out.push({ kind: "list", items: lines.slice(firstBullet).map((l) => l.replace(BULLET, "")) });
+      continue;
+    }
+    const suggestion = /^suggestion:/i.test(p);
+    out.push({ kind: "text", text: suggestion ? p.replace(/^suggestion:\s*/i, "") : p, suggestion });
+  }
+  return out;
+}
+
+/** "**bold**" → segments, so it renders as <strong> without injecting HTML. */
+export function inline(text: string): { text: string; bold: boolean }[] {
+  return text.split(/(\*\*[^*\n]+\*\*)/g).filter(Boolean).map((s) =>
+    s.startsWith("**") && s.endsWith("**") ? { text: s.slice(2, -2), bold: true } : { text: s.replace(/\*\*/g, ""), bold: false },
+  );
 }

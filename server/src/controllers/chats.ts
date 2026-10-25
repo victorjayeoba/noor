@@ -3,6 +3,7 @@
 // a 404, exactly like items. Phase 1: answers come back whole (no SSE yet).
 
 import { Router, type Request, type Response } from "express";
+import OpenAI from "openai";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../models/index.ts";
@@ -55,9 +56,8 @@ r.post("/", async (req, res) => {
 });
 
 r.get("/", async (_req, res) => {
-  // Not shown in the app any more (the ☰ panel was removed, 2026-10-25); kept
-  // for the API. Only chats with at least one message: a chat that was opened
-  // but never asked anything is not history. ponytail: newest 50, no cursor yet.
+  // The ☰ panel's list. Only chats with at least one message: a chat that was
+  // opened but never asked anything is not history. ponytail: newest 50, no cursor yet.
   const rows = await db.select({ id: chats.id, title: chats.title, updatedAt: chats.updatedAt }).from(chats)
     .where(and(
       eq(chats.userId, uid(res)),
@@ -101,8 +101,15 @@ r.post("/:id/messages", async (req, res) => {
   }).where(eq(users.id, uid(res))).returning({ n: users.chatsToday });
   if (n > DAILY_MESSAGES) { res.status(429).json({ error: "That's 100 questions today. Ask again tomorrow." }); return; }
 
-  // Rule 8: what was asked is written before any model call can fail.
-  await db.insert(chatMessages).values({ chatId: c.id, userId: uid(res), role: "user", content: p.data.text });
+  // Rule 8: what was asked is written before any model call can fail. A retry
+  // of the same unanswered question (the last message is it, with no answer
+  // after) is not written twice.
+  const [last] = await db.select({ role: chatMessages.role, content: chatMessages.content }).from(chatMessages)
+    .where(and(eq(chatMessages.chatId, c.id), eq(chatMessages.userId, uid(res))))
+    .orderBy(desc(chatMessages.createdAt)).limit(1);
+  if (!(last?.role === "user" && last.content === p.data.text)) {
+    await db.insert(chatMessages).values({ chatId: c.id, userId: uid(res), role: "user", content: p.data.text });
+  }
   // The first question titles the chat. ponytail: no model call; a generated
   // title (spec §7) can replace it in phase 4.
   const firstLine = p.data.text.split("\n")[0];
@@ -118,7 +125,17 @@ r.post("/:id/messages", async (req, res) => {
   try {
     a = await answer(uid(res), c.id);
   } catch (err) {
-    console.error("chat: answer failed", err instanceof Error ? err.message : err); // never log the question
+    console.error("chat: answer failed", err instanceof Error ? err.message.slice(0, 300) : err); // never log the question
+    // The provider's rate limits are the common case on a free key: say which one.
+    if (err instanceof OpenAI.RateLimitError) {
+      const daily = /per day/i.test(err.message);
+      res.status(503).json({
+        error: daily
+          ? "Ask noor has used today's allowance. Your question is saved; try again tomorrow."
+          : "Ask noor is busy for a moment. Your question is saved; try again in a minute.",
+      });
+      return;
+    }
     res.status(502).json({ error: "Couldn't answer just now. Your question is saved; try again." });
     return;
   }

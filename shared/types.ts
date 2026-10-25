@@ -13,6 +13,8 @@ export type Interest = (typeof INTERESTS)[number];
 export type Door = "watch" | "do" | "know";
 export type Status = "pending" | "reading" | "ready" | "failed";
 export type Filter = "all" | "deadlines" | "do" | "watch" | "know";
+/** quick ≤ 15 min · medium ≤ 2 h · big */
+export type Effort = "quick" | "medium" | "big";
 
 export type ItemDTO = {
   id: string;
@@ -37,6 +39,9 @@ export type ItemDTO = {
   dateLabel: string | null;
   sourceUrl: string | null;
   requirements: string[] | null;
+  /** where to act. foundBy "search": found on the web, not stated by the post — always shown as such */
+  links: { label: string; url: string; foundBy: "post" | "search" }[] | null;
+  effort: Effort | null;
   doneAt: string | null;
   useful: boolean | null;
   dismissedAt: string | null;
@@ -54,7 +59,8 @@ export type Me = {
   streak: number;
 };
 
-export type TodayDTO = { items: ItemDTO[]; streak: number; backlog: number };
+/** items: the ranked open action points (up to 30); the screen groups them. */
+export type TodayDTO = { items: ItemDTO[]; streak: number; backlog: number; interests: Interest[] };
 
 // --- Ask noor -----------------------------------------------------------------
 // docs/superpowers/specs/2026-10-25-ask-noor-chat-design.md §7

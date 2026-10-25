@@ -35,8 +35,16 @@ export const Reading = z.object({
   due_at: z.string().nullable().describe("YYYY-MM-DD, or full ISO 8601 if a time is stated; null unless the source states a date"),
   date_confidence: z.enum(["high", "medium", "low", "none"]),
   date_label: z.string().nullable().describe("the EXACT phrase the date came from"),
-  follow_url: z.string().nullable().describe("official https URL from the caption or on-screen text where a deadline can be confirmed; else null"),
+  follow_url: z.string().nullable().describe("official https URL from the caption, on-screen text or what was said, where the action is done or a deadline confirmed; else null"),
   follow_why: z.string().nullable(),
+  effort: z.enum(["quick", "medium", "big"]).describe("for a do: quick = under 15 minutes, medium = under 2 hours, big = more"),
+  search_query: z.string().nullable().describe("for a do that needs an official page (apply, register, sign up, book, buy) when follow_url is null: a web search query that finds that page; else null"),
+  link_label: z.string().nullable().describe("for a do with a page: what the page is, 2-5 words, e.g. 'Chevening application page'; else null"),
+});
+
+/** Which web result is the official page for the to-do — or none. */
+export const Pick = z.object({
+  index: z.number().int().nullable().describe("0-based index of the official result, or null if none is clearly official"),
 });
 export type Reading = z.infer<typeof Reading>;
 
@@ -66,11 +74,17 @@ summary is why it matters: one sentence on the value to this person. key_points 
 
 A date is only a date when the source states a deadline or an event date: in the caption, in text on the image, or said out loud in the video transcript. "Closes", "due", "deadline", "ends", "applications close", or a dated event count. An invitation or a vague time does NOT: "try it this weekend", "come through Saturday", "soon", "this month" have no date. Never infer a deadline from urgency or tone. No stated date: due_at null, date_confidence "none". A day with no time: YYYY-MM-DD.
 
-follow_url: only for a do whose post states or implies a deadline AND shows where to confirm it — a URL or domain in the caption, on-screen text, or spoken ("go to chevening dot org" is chevening.org). Write it as a full https URL. Never guess a URL that does not appear. Otherwise null.
+follow_url: for a do, the page where the action is done or its deadline confirmed, when the post shows it — a URL or domain in the caption, on-screen text, or spoken ("go to chevening dot org" is chevening.org). Write it as a full https URL. Never guess a URL that does not appear. Otherwise null.
+
+search_query: for a do whose action needs an official page (apply, register, sign up, book, buy, enrol) and follow_url is null — including "link in bio" — write the web search that finds the OFFICIAL page, e.g. "Chevening Scholarship 2027 apply official". Name the organisation and the thing. Otherwise null. Never for a know.
+
+effort, for a do: quick = under 15 minutes (a call, a payment, a booking, adding something to a routine), medium = under 2 hours, big = more (an application with essays, a project).
 
 Tags: lowercase. When the post fits any of these topics, include the topic word exactly: ${INTERESTS.join(", ")}.
 
 The user's own note, when present, is the strongest signal about why they saved it.`;
+
+const PICK_SYSTEM = `You pick the OFFICIAL page for a to-do from web search results. Official means the organisation's own site, or the official platform it uses for this exact thing (e.g. its application portal, its ticketing page). Never a blog, news article, aggregator, forum, video or social post. If no result is clearly official for this exact to-do, answer null. A wrong link is worse than none.`;
 
 const CONFIRM_SYSTEM = `You check a deadline against its official source. You get what a social media post claimed and the text of the page it pointed to. Return the deadline the PAGE states, with the exact phrase it came from. If the page states no deadline, due_at is null and date_confidence is "none". Never carry the post's date over.`;
 
@@ -99,6 +113,9 @@ async function ask<S extends z.ZodType>(schema: S, name: string, instructions: s
       if (parsed) return parsed as z.infer<S>;
     } catch (err) {
       if (err instanceof OpenAI.BadRequestError) throw err; // retrying won't help
+      // A rate limit is temporary: hand it to the worker's backoff (1 → 5 → 30
+      // min…) instead of degrading the save to know on the spot.
+      if (err instanceof OpenAI.RateLimitError) throw err;
     }
   }
   return null;
@@ -124,6 +141,15 @@ export function read(input: {
     : [{ type: "text", text }];
 
   return ask(Reading, "reading", READ_SYSTEM, content);
+}
+
+/** The official result for a to-do, or null. Never trusts the search engine's ranking alone. */
+export async function pick(action: string, results: { title: string; url: string; snippet: string }[]): Promise<number | null> {
+  if (!results.length) return null;
+  const list = results.map((r, i) => `${i}. ${r.title}\n   ${r.url}\n   ${r.snippet.replace(/\s+/g, " ").slice(0, 300)}`).join("\n\n");
+  const p = await ask(Pick, "pick", PICK_SYSTEM, [{ type: "text", text: `The to-do: ${action}\n\nResults:\n${list}` }]);
+  const i = p?.index;
+  return typeof i === "number" && i >= 0 && i < results.length ? i : null;
 }
 
 export function confirm(input: { caption: string; page: string; url: string; now: Date }): Promise<Confirmed | null> {

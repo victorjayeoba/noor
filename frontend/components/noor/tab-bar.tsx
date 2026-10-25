@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SunIcon, ChatBubbleOvalLeftEllipsisIcon, Cog6ToothIcon } from "@heroicons/react/24/outline";
+import { QueueListIcon, ChatBubbleOvalLeftEllipsisIcon, Cog6ToothIcon } from "@heroicons/react/24/outline";
 import {
-  SunIcon as SunSolid,
+  QueueListIcon as QueueSolid,
   ChatBubbleOvalLeftEllipsisIcon as ChatSolid,
   Cog6ToothIcon as CogSolid,
 } from "@heroicons/react/24/solid";
 
-// Today · Chat · Settings. Chat is "Ask noor": retrieval over your own saves
+// Up next · Chat · Settings. "Up next" was "Today" until 2026-10-25: it shows
+// every deadline and the quick wins, not just today's. Chat is "Ask noor": retrieval over your own saves
 // (docs/memory.md, phase 2). The tab and screen exist now; the answers come
 // with the RAG work. Bookmarks is not a tab: it opens from Settings ("Your
 // saves"), and keeps its deadline filter and search.
@@ -18,7 +19,7 @@ import {
 // colour change does.
 
 const TABS = [
-  { href: "/app", label: "Today", Icon: SunIcon, Active: SunSolid },
+  { href: "/app", label: "Up next", Icon: QueueListIcon, Active: QueueSolid },
   { href: "/app/chat", label: "Chat", Icon: ChatBubbleOvalLeftEllipsisIcon, Active: ChatSolid },
   { href: "/app/settings", label: "Settings", Icon: Cog6ToothIcon, Active: CogSolid },
 ];

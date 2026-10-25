@@ -99,6 +99,28 @@
     opacity: 0.7;
   }
 
+  /* Tailwind v4's preflight resets buttons to the default arrow. Everything you
+     can press shows the hand, once, here — no per-button classes. Disabled
+     shows "not allowed". */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  input[type="checkbox"],
+  label:has(input[type="checkbox"]),
+  select {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* The focus ring is for keyboard users. A mouse or finger tap must not leave
+     a white box around a tab; Tab-key focus still shows it. */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
   /* Numbers that animate must not reflow the line. docs/design-system.md */
   .tabular {
     font-variant-numeric: tabular-nums;

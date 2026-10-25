@@ -3,7 +3,14 @@
 // the onboarding countdown is the pitch, so a silent regression here is fatal.
 
 import assert from "node:assert/strict";
-import { parseDate, daysUntil, formatDate } from "./date.ts";
+import { parseDate, daysUntil, formatDate, statesADate } from "./date.ts";
+
+// rule 9: a deadline's phrase must name a date, or the date was invented
+for (const p of ["applications close 3 November", "due 30/09", "closes tomorrow", "this Friday", "early bird ends 8 Nov", "November 1st"])
+  assert.equal(statesADate(p), true, `"${p}" names a date`);
+for (const p of ["before it closes", "soon", "this month", "apply now", "limited spots", null, ""])
+  assert.equal(statesADate(p), false, `"${p}" does not name a date`);
+console.log("  ok  statesADate");
 
 // Fixed "now" so the suite cannot drift: Sunday 5 September 2027.
 const NOW = new Date(2027, 8, 5);

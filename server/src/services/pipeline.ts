@@ -6,10 +6,11 @@ import { db } from "../models/index.ts";
 import { items, users, reminders } from "../models/schema.ts";
 import { acquire } from "./oembed.ts";
 import { transcribe } from "./media.ts";
-import { read, confirm } from "./read.ts";
+import { read, confirm, pick } from "./read.ts";
+import { webSearch } from "./websearch.ts";
 import { fetchPage, fetchImage, type Image } from "../lib/safe-fetch.ts";
 import { reminderTimes, zonedToUtc } from "../lib/zone.ts";
-import { parseDate } from "../../../shared/date.ts";
+import { parseDate, statesADate } from "../../../shared/date.ts";
 
 const BACKOFF_MIN = [1, 5, 30, 120, 720]; // then dead-letter as 'failed'
 
@@ -63,7 +64,14 @@ export async function run(id: string): Promise<void> {
     const e = await read({ caption, transcript, author: base.author, image, userNote: row.userNote, platform: row.source, now });
     if (!e) {
       // Rule 8: a degraded row beats a missing one. Still searchable on its caption.
-      await db.update(items).set({ ...base, status: "ready", door: "know", title: row.title || caption.slice(0, 80), lastError: "read failed" }).where(eq(items.id, id));
+      // Everything an EARLIER reading set is cleared, and its reminders go: a
+      // know must never keep a deadline that pushes (rule 9, rule 11).
+      await db.update(items).set({
+        ...base, status: "ready", door: "know", title: row.title || caption.slice(0, 80), lastError: "read failed",
+        action: null, actionAi: null, dueAt: null, dateLabel: null, dateConfidence: "none",
+        sourceUrl: null, requirements: null, links: null, effort: null,
+      }).where(eq(items.id, id));
+      await reschedule(id, null, tz, now);
       return;
     }
 
@@ -74,23 +82,44 @@ export async function run(id: string): Promise<void> {
     if (!action) door = "know";
 
     // A date is only a date when the source says so — and only a `do` carries one.
-    let dueAt = door === "do" && e.date_confidence !== "none" ? toDue(e.due_at, tz) : null;
+    // statesADate: the phrase it came from must actually name a date, or the
+    // model invented it ("before it closes" → 2027-01-01, seen 2026-10-25).
+    let dueAt = door === "do" && e.date_confidence !== "none" && statesADate(e.date_label) ? toDue(e.due_at, tz) : null;
     let dateLabel = dueAt ? e.date_label : null;
     let dateConfidence = dueAt ? e.date_confidence : "none";
     let sourceUrl: string | null = null;
     let requirements: string[] | null = null;
+    let links: { label: string; url: string; foundBy: "post" | "search" }[] | null = null;
+
+    // The page where the action is done: the one the post gives, else the
+    // official one found by web search. A search result is only used if the
+    // picker calls it official AND it loads through the SSRF guard — a wrong
+    // "apply here" is as bad as a made-up deadline.
+    let target: { url: string; foundBy: "post" | "search" } | null = null;
+    if (door === "do" && action) {
+      if (e.follow_url && /^https:\/\//i.test(e.follow_url)) target = { url: e.follow_url, foundBy: "post" };
+      else if (e.search_query) {
+        const results = await webSearch(e.search_query);
+        const i = await pick(action, results);
+        if (i !== null) target = { url: results[i].url, foundBy: "search" };
+      }
+    }
 
     // Confirm at the source. The page wins over the caption whenever the page states a date.
-    if (door === "do" && e.follow_url) {
+    if (target) {
+      const label = e.link_label?.trim() || new URL(target.url).hostname.replace(/^www\./, "");
+      // a link the post gave is kept even if it won't load; a searched one must load
+      if (target.foundBy === "post") links = [{ label, url: target.url, foundBy: "post" }];
       try {
-        const page = await fetchPage(e.follow_url);
-        const c = await confirm({ caption: transcript ? `${caption}\n\n${transcript}` : caption, page, url: e.follow_url, now });
-        const d = c && c.date_confidence !== "none" ? toDue(c.due_at, tz) : null;
+        const page = await fetchPage(target.url);
+        if (target.foundBy === "search") links = [{ label, url: target.url, foundBy: "search" }];
+        const c = await confirm({ caption: transcript ? `${caption}\n\n${transcript}` : caption, page, url: target.url, now });
+        const d = c && c.date_confidence !== "none" && statesADate(c.date_label) ? toDue(c.due_at, tz) : null;
         if (c && d) {
           dueAt = d;
           dateLabel = c.date_label;
           dateConfidence = c.date_confidence;
-          sourceUrl = e.follow_url;
+          sourceUrl = target.url;
         }
         if (c?.requirements.length) requirements = c.requirements.slice(0, 5);
       } catch (err) {
@@ -116,7 +145,8 @@ export async function run(id: string): Promise<void> {
       door,
       action,
       actionAi: action,
-      dueAt, dateLabel, dateConfidence, sourceUrl, requirements,
+      dueAt, dateLabel, dateConfidence, sourceUrl, requirements, links,
+      effort: door === "do" ? e.effort : null,
       lastError: null,
     }).where(eq(items.id, id));
 

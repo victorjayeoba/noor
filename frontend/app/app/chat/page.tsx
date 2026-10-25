@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUpIcon } from "@heroicons/react/24/solid";
+import { ChatHistory } from "@/components/noor/chat-history";
 import { createChat } from "@/lib/chat";
 
 // Chat — "Ask noor" opens on a fresh chat, like ChatGPT. No chat (and no chat
 // id) exists until the first message is sent: opening the tab and leaving
-// creates nothing. There is no history panel (removed 2026-10-25).
+// creates nothing. Past chats are in the ☰ panel.
 // docs/superpowers/specs/2026-10-25-ask-noor-chat-design.md §8.
 
 // Starters map to the tools (list_deadlines, list_open, list_done), so each one
@@ -36,10 +37,14 @@ export default function NewChat() {
 
   return (
     <div className="mx-auto flex h-full max-w-[640px] flex-col">
-      <div className="flex min-h-0 flex-1 flex-col justify-center px-5 pt-[max(1rem,env(safe-area-inset-top))]">
+      <header className="flex shrink-0 items-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
+        <ChatHistory />
+      </header>
+
+      <div className="flex min-h-0 flex-1 flex-col justify-center px-5">
         <h1 className="text-[28px] font-semibold leading-[1.1] tracking-[-0.02em] text-paper">Ask noor</h1>
         <p className="mt-2 text-[15px] leading-[1.5] text-muted">
-          Ask about anything you&apos;ve saved. Noor answers from your saves and hands them back, ready to tick.
+          Ask about anything you&apos;ve saved. Noor answers from your saves and hands them back, ready to act on.
         </p>
         <div className="mt-6 flex flex-col items-start gap-2">
           {STARTERS.map((s) => (

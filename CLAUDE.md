@@ -33,15 +33,19 @@ only possible action is "watch it", the save is a `know`, with its key points.
 **A deadline is a property of a `do`, not a door.** Today is **the plan**:
 action points only, dated `do`s first in date order, then undated ones by your
 interests × how long they have sat. A `do` untouched for 14 days drains to
-`know`, so the list empties instead of rotting. Every Today card has a noor
+`know`, so the list empties instead of rotting. Every Up next card has a noor
 **owl** that opens a chat about that save.
 
-Today shows **3 things** (up to 7 when the backlog is deep). Every item has a
-tick and **"not for me"**. The streak counts days with ≥1 done. Dismissing
+**Up next** (was "Today") groups the plan into **DEADLINES** (every dated `do`,
+soonest first; the first 3 show, the rest behind "Show N more") and **QUICK
+WINS** (undated, `effort = quick`, up to 3). Everything else waits in Saves.
+`frontend/lib/plan.ts`. Cards have **no tick** (removed 2026-10-25, owner's
+call): tap a card to open it, and mark it **done** on the item page. Cards keep
+**"not for me"** and the owl. The streak counts days with ≥1 done. Dismissing
 everything, or having nothing to do, holds the streak; ignoring the list
 breaks it.
 
-Tabs: **Today · Chat · Settings**. Bookmarks is not a tab; it opens from
+Tabs: **Up next · Chat · Settings** ("Up next" was "Today": it holds every deadline and the quick wins, not just today's). Bookmarks is not a tab; it opens from
 Settings ("Your saves"). Chat ("Ask noor", also in the Today **+** menu) is
 retrieval over your own saves, phase 2 (`docs/memory.md`). The tab and screen
 exist; the RAG behind them is the next spec.
@@ -68,7 +72,8 @@ These override instinct, defaults, and anything that "looks normal."
    inside the app, the interface goes quiet and neutral. A tool that keeps
    talking about itself is exhausting by week two.
 7. **One primary action per screen.** Secondary actions are text links. On
-   Today, the primary action is the tick.
+   Up next, the primary action is opening a card; on the item page, it is
+   **done**.
 8. **Never lose an input.** Every capture writes a row before anything else runs.
 9. **A date is only a date when the source says so.** No inferred deadlines.
    One hallucinated reminder and the user stops trusting all of them.
