@@ -2,7 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../models/index.ts";
 import { items, users } from "../models/schema.ts";
-import { detectPlatform } from "./oembed.ts";
+import { canonicalUrl, detectPlatform } from "./oembed.ts";
 
 const DAILY_CAPTURES = 200;
 
@@ -22,7 +22,8 @@ export async function capture(userId: string, input: z.infer<typeof Body>) {
 
   const raw = (input.url ?? input.text ?? "").trim();
   const match = raw.match(/https?:\/\/\S+/i);
-  const url = input.url ?? match?.[0] ?? null;
+  const found = input.url ?? match?.[0] ?? null;
+  const url = found && canonicalUrl(found);
   const note = input.note?.trim() || (match ? raw.replace(match[0], "").replace(/^[\s—–-]+|[\s—–-]+$/g, "").trim() : "") || null;
 
   const [row] = await db.insert(items).values({

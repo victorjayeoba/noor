@@ -21,6 +21,19 @@ export function detectPlatform(url: string): string {
   }
 }
 
+/**
+ * Social share links carry a per-share tracking code (?igsh=…, ?s=20), so the
+ * same post shared twice would save twice. Web links keep their query: it can
+ * be the page itself (YouTube's ?v=).
+ */
+export function canonicalUrl(url: string): string {
+  if (detectPlatform(url) === "web") return url;
+  const u = new URL(url);
+  u.search = "";
+  u.hash = "";
+  return u.toString();
+}
+
 /** X returns no `title` — the text is inside the blockquote's first <p>. */
 export function tweetTextFromHtml(html: string): string | null {
   const m = html.match(/<p[^>]*>([\s\S]*?)<\/p>/);
