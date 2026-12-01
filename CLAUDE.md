@@ -135,7 +135,6 @@ open. **Every server-side fetch of a URL goes through the SSRF guard.** See
 | `docs/memory.md` | retrieval and chat. **Phase 2.** |
 | `docs/backend.md`, `docs/trd.md` | ⚠️ **pre-pivot.** Useful for reasoning (extraction post-conditions, DST, idempotency); the plan supersedes their schema, routes and auth |
 | `docs/prd.md` | ⚠️ **superseded** by `docs/product.md`. History only. |
-| `docs/archive/` | superseded drafts and plans. Never cite as current. |
 
 ---
 

@@ -33,7 +33,7 @@ const guardedLookup: LookupFunction = (host, opts, cb) => {
 };
 const agent = new Agent({ connect: { lookup: guardedLookup } });
 
-const UA = "noor/1.0 (+https://<your-domain>)";
+const UA = `noor/1.0 (+${process.env.APP_ORIGIN ?? "https://github.com/victorjayeoba/noor"})`;
 
 async function safeGet(raw: string, cap: number): Promise<{ type: string; bytes: Buffer }> {
   let url = new URL(raw);

@@ -4,7 +4,7 @@
 > authority on what Noor is; `docs/plans/2026-10-07-v1-the-loop.md` on how v1 is built.
 
 **v2 · 2026-09-05 · Victor Jayeoba**
-Supersedes `docs/archive/prd-v1-2026-09-04.md`. Where the two disagree, this wins.
+Supersedes the first PRD draft (in git history).
 
 Design lives in `docs/design-system.md`, `docs/motion.md`, `docs/screens.md`,
 `docs/copy.md`. This document is product and engineering only.

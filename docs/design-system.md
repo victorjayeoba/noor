@@ -1,6 +1,6 @@
 # Design system
 
-Decided 2026-09-05. Supersedes the blue palette in `docs/archive/prd-v1-2026-09-04.md`.
+Decided 2026-09-05. Supersedes the blue palette of the first PRD draft (in git history).
 
 **The feel:** a quiet, slightly serious instrument. Vintage poster, hand-painted
 sign, editorial print. Not a friendly consumer app, not a SaaS dashboard.
