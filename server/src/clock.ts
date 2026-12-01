@@ -12,7 +12,7 @@ await db.execute(sql`update items set status = 'pending' where status = 'reading
 // 2. The drain. Untouched for 14 days → know. A dated item drains once its day has passed.
 await db.execute(sql`
   update items set door = 'know', demoted_at = now()
-  where door in ('watch','do') and done_at is null and dismissed_at is null
+  where door = 'do' and done_at is null and dismissed_at is null
     and ((due_at is null and updated_at < now() - interval '14 days') or due_at < now() - interval '1 day')`);
 
 // 3. Deadlines. sent_at is written BEFORE the send: a crash costs one missed

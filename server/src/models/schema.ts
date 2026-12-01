@@ -60,7 +60,7 @@ export const items = pgTable(
     summary: text("summary"),                // why it matters, one sentence
     keyPoints: text("key_points").array(),   // up to 3 takeaways, so the video never needs rewatching
     tags: text("tags").array(),
-    door: text("door"),                      // do | know — null only on a degraded read. (watch retired 2026-10-25)
+    door: text("door"),                      // do | know — null only on a degraded read
     action: text("action"),                  // null when door = 'know'
     actionAi: text("action_ai"),             // what the model wrote. diff vs action = extraction error.
 

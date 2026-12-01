@@ -23,8 +23,7 @@ import { Owl } from "./owl";
 // Motion: the "reading…" line scrambles (noor is thinking), the day count is
 // NumberFlow (time until it matters). Nothing else moves.
 
-// watch is retired: an old watch row reads as a to-do until it is re-read.
-export const DOOR_LABEL: Record<Door, string> = { watch: "to do", do: "to do", know: "saved" };
+export const DOOR_LABEL: Record<Door, string> = { do: "to do", know: "saved" };
 const PLATFORM = { instagram: 1, tiktok: 1, youtube: 1, x: 1 } as const;
 
 // The line under the calendar tile. Days > 1 is a NumberFlow count instead.

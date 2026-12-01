@@ -32,9 +32,7 @@ import type { Door } from "@shared/types";
 // Push notifications deep-link here, so this must stand on a cold load: it
 // reads only getItem(id), never Today's cache. The action is the product, so it
 // is edited in place — tap the words, change them, leave. Primary action: the
-// tick on watch/do; "remind me" on a know once the user asks for it.
-
-const TICK_LABEL = { watch: "done", do: "done" } as const; // watch retired 2026-10-25
+// tick on a do; "remind me" on a know once the user asks for it.
 
 /** Text that is also its own editor. Commits on blur or Enter; Escape reverts. */
 function Editable({
@@ -142,7 +140,7 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
   const door: Door = item.door ?? "know";
   const reading = item.status === "pending" || item.status === "reading";
   const failed = item.status === "failed";
-  const owed = (door === "watch" || door === "do") && !reading && !failed;
+  const owed = door === "do" && !reading && !failed;
   const thumb = thumbSrc(item.thumbnail);
   const days = item.dueAt ? daysUntil(new Date(item.dueAt)) : null;
 
@@ -342,7 +340,7 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
             className="btn-pill min-h-14 w-full bg-chalk text-[17px] text-ink"
           >
             <CheckIcon aria-hidden className="size-[18px]" strokeWidth={2.5} />
-            {TICK_LABEL[door as "watch" | "do"]}
+            done
           </button>
         )}
         {item.doneAt && <p className="text-[14px] text-muted">done · {formatDate(new Date(item.doneAt))}</p>}

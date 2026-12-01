@@ -69,14 +69,14 @@ r.get("/today", requireUser, async (_req, res) => {
   res.json({ items: rows, streak: streak.count, backlog: n, interests: u.interests });
 });
 
-const Filter = z.enum(["all", "deadlines", "do", "watch", "know"]).catch("all");
+const Filter = z.enum(["all", "deadlines", "do", "know"]).catch("all");
 
 r.get("/items", requireUser, async (req, res) => {
   const f = Filter.parse(req.query.filter);
   const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 200) : "";
   const where: (SQL | undefined)[] = [eq(items.userId, uid(res))];
   if (f === "deadlines") where.push(sql`${items.dueAt} is not null and ${items.doneAt} is null`);
-  if (f === "do" || f === "watch") where.push(eq(items.door, f));
+  if (f === "do") where.push(eq(items.door, f));
   if (f === "know") where.push(sql`(${items.door} = 'know' or ${items.door} is null)`);
   if (q) where.push(sql`search @@ websearch_to_tsquery('english', ${q})`);
   // ponytail: 200 rows, no pagination. Add a cursor on created_at past that.

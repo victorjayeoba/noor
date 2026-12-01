@@ -40,7 +40,7 @@ export async function streakFor(userId: string) {
     // An item was open across a gap day if it existed before that day began and closed after.
     const gap = await db.select({ id: items.id }).from(items).where(and(
       eq(items.userId, u.id),
-      sql`(${items.door} in ('watch','do') or ${items.demotedAt} is not null)`,
+      sql`(${items.door} = 'do' or ${items.demotedAt} is not null)`,
       sql`${items.createdAt} < ${to}`,
       sql`coalesce(least(${items.doneAt}, ${items.dismissedAt}, ${items.demotedAt}), 'infinity') > ${from}`,
     )).limit(1);

@@ -164,7 +164,7 @@ function track(row: Row) {
       replace(fresh.id, fresh);
       if (!busy(fresh)) {
         watching.delete(row.id);
-        if (fresh.door === "watch" || fresh.door === "do") void loadToday(); // it may belong on Today
+        if (fresh.door === "do") void loadToday(); // it may belong on Today
         return;
       }
     } catch (e) {

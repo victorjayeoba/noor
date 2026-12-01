@@ -8,11 +8,11 @@ export const INTERESTS = [
 ] as const;
 export type Interest = (typeof INTERESTS)[number];
 
-// "watch" is retired (2026-10-25): a video becomes a do with its key points, or
-// a know. It stays in the type only so a row read before the change still renders.
-export type Door = "watch" | "do" | "know";
+// Two doors: a do (something is owed) or a know (worth keeping). A video is one
+// or the other, with its key points; "watch" was retired on 2026-10-25.
+export type Door = "do" | "know";
 export type Status = "pending" | "reading" | "ready" | "failed";
-export type Filter = "all" | "deadlines" | "do" | "watch" | "know";
+export type Filter = "all" | "deadlines" | "do" | "know";
 /** quick ≤ 15 min · medium ≤ 2 h · big */
 export type Effort = "quick" | "medium" | "big";
 
