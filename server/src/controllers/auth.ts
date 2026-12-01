@@ -37,7 +37,8 @@ auth.post("/signup", async (req, res) => {
 
 auth.post("/login", async (req, res) => {
   const p = Creds.safeParse(req.body);
-  if (!p.success || tooMany(`login:${req.ip}:${p.data.email}`, 10)) { res.status(401).json({ error: "That didn't work." }); return; }
+  // Per IP first: per IP+email alone lets one IP spray many accounts, and fill the counter map until it resets.
+  if (tooMany(`login-ip:${req.ip}`, 30) || !p.success || tooMany(`login:${req.ip}:${p.data.email}`, 10)) { res.status(401).json({ error: "That didn't work." }); return; }
   const [u] = await db.select({ id: users.id, h: users.passwordHash }).from(users).where(eq(users.email, p.data.email));
   const ok = await verify(u?.h ?? DUMMY, p.data.password);
   if (!u?.h || !ok) { res.status(401).json({ error: "That didn't work." }); return; } // never say which half
@@ -50,7 +51,8 @@ auth.post("/logout", async (req, res) => { await endSession(req, res); res.json(
 auth.post("/forgot", async (req, res) => {
   const p = z.object({ email: z.string().email().transform((s) => s.toLowerCase()) }).safeParse(req.body);
   res.json({ ok: true }); // same answer whether or not the account exists
-  if (!p.success || tooMany(`forgot:${p.data.email}`, 3, 60 * 60_000)) return;
+  // Per IP too, or one IP can send reset mail to any number of addresses.
+  if (!p.success || tooMany(`forgot-ip:${req.ip}`, 10, 60 * 60_000) || tooMany(`forgot:${p.data.email}`, 3, 60 * 60_000)) return;
   const [u] = await db.select({ id: users.id }).from(users).where(eq(users.email, p.data.email));
   if (!u) return;
   const token = randomToken();

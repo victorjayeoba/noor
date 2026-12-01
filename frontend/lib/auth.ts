@@ -1,4 +1,5 @@
 import { api } from "./api";
+import { disablePush } from "./push";
 import type { Me } from "@shared/types";
 
 export const me = () => api<Me>("/me");
@@ -12,7 +13,11 @@ export const signUp = (email: string, password: string, name?: string) =>
   api("/auth/signup", { method: "POST", body: JSON.stringify({ email, password, name, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }) });
 export const signIn = (email: string, password: string) =>
   api("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
-export const signOut = () => api("/auth/logout", { method: "POST" });
+// Push first: a signed-out device must stop showing this account's deadlines.
+export const signOut = async () => {
+  await disablePush().catch(() => {});
+  return api("/auth/logout", { method: "POST" });
+};
 export const forgot = (email: string) => api("/auth/forgot", { method: "POST", body: JSON.stringify({ email }) });
 export const reset = (token: string, password: string) =>
   api("/auth/reset", { method: "POST", body: JSON.stringify({ token, password }) });
