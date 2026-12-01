@@ -55,3 +55,6 @@ Desktop.ini
 
 # browser test artifacts
 .playwright-mcp/
+
+# eval cache: resumes a run cut short by a quota
+server/evals/results/.reading-cache.json

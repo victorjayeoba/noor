@@ -9,6 +9,8 @@
     "clock": "node --env-file=.env --experimental-strip-types src/clock.ts",
     "db:push": "drizzle-kit push",
     "typecheck": "tsc -p tsconfig.json",
+    "eval:read": "node --env-file=.env --experimental-strip-types evals/reading.eval.ts",
+    "eval:retrieval": "node --env-file=.env --experimental-strip-types evals/retrieval.eval.ts",
     "check": "node --experimental-strip-types src/lib/cite.check.ts && node --experimental-strip-types src/lib/zone.check.ts && node --experimental-strip-types src/services/streak.check.ts && node --experimental-strip-types src/lib/safe-fetch.check.ts && node --experimental-strip-types src/services/oembed.check.ts && node --experimental-strip-types src/services/decide.check.ts"
   },
   "dependencies": {

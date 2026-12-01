@@ -221,7 +221,32 @@ sequenceDiagram
 - **Scoped twice.** Every tool query is filtered by the user id from the session; the model cannot ask for anyone else's data.
 - **Swappable provider.** Chat runs on any OpenAI-compatible endpoint (`CHAT_BASE_URL`). It's Groq here because Flash-Lite answered emptily after tool calls in testing. Unset, it falls back to Gemini.
 
-**Next step for retrieval:** full-text search misses meaning ("job stuff" won't find "apprenticeship"). The plan is hybrid search, adding trigram matching for typos and pgvector for meaning, fused with Reciprocal Rank Fusion (`Σ 1/(60 + rank)`), and turned on only if it measurably improves recall on a fixed set of real questions. The design is in [`docs/memory.md`](docs/memory.md).
+**Next step for retrieval:** full-text search misses meaning ("job stuff" won't find "apprenticeship") and typos. The [retrieval eval](#evals) puts numbers on it: 15% recall on synonyms and 17% on typos. The plan is hybrid search, adding trigram matching for typos and pgvector for meaning, fused with Reciprocal Rank Fusion (`Σ 1/(60 + rank)`), and shipped only if it beats that baseline. The design is in [`docs/memory.md`](docs/memory.md).
+
+---
+
+## Evals
+
+Two evals measure the two promises Noor makes: *it reads a save correctly* and *it can find it again*. Both live in [`server/evals/`](server/evals) and write their results to [`server/evals/results/`](server/evals/results), so every change to a prompt, model or search is compared against the last run.
+
+**Retrieval** ([`retrieval.eval.ts`](server/evals/retrieval.eval.ts)): 40 saves loaded for a throwaway user, 30 queries run through Ask noor's real `search_saves` tool, scored on whether the right saves come back in the top 5. No model calls, so it is free and deterministic.
+
+| Query kind | Example | Recall@5 | MRR |
+|---|---|---|---|
+| Exact words | `chevening`, `docker compose` | 100% | 1.00 |
+| Only said in the video | `anchor high` (from a transcript) | 100% | 1.00 |
+| Synonym | `restaurant` → a brunch café | 15% | 0.25 |
+| Typo | `chevning`, `jolof` | 17% | 0.17 |
+| **All 30** | | **61%** | **0.63** |
+
+Full-text search is exact about words, including words spoken in a video, and blind to meaning and spelling. That baseline is the bar hybrid search has to clear.
+
+**Reading** ([`reading.eval.ts`](server/evals/reading.eval.ts)): 30 hand-labelled posts and notes ([`reading.cases.ts`](server/evals/reading.cases.ts)) run through the real model and [`decide.ts`](server/src/services/decide.ts), with "today" fixed so dates are stable. It reports door accuracy, whether stated deadlines land on the right day, and the number that matters most: **deadlines invented where the source stated none**, both what the model proposed and what survived the trust rules. The cases include the hard ones: a deadline said only out loud, a misleading caption, "try it this weekend", "before it closes", "applications open in March", and a deadline already past. It is cached per case, so a run cut short by a free-tier quota resumes where it stopped.
+
+```bash
+pnpm eval:retrieval   # free, about 2 seconds
+pnpm eval:read        # about 30 model calls; a free Gemini key allows 20 a day
+```
 
 ---
 
@@ -284,6 +309,7 @@ noor/
 │   │   └── websearch.ts  streak.ts
 │   ├── models/                    # Drizzle schema + one connection
 │   └── lib/                       # session, rate-limit, zone (DST-safe), safe-fetch (SSRF), cite
+├── server/evals/                  # ★ reading + retrieval evals, their data, and results/
 ├── shared/                        # types + date parsing, used by both sides
 └── docs/                          # product, PRD, TRD, design system, plans and specs
 ```
@@ -372,7 +398,7 @@ pnpm clock     # one tick: rescue, drain, reminders. Production runs it on a tim
 
 Sign up, pick a few interests, then tap **+** on Up next and paste a reel link. On a laptop, onboarding skips the iOS Shortcut steps.
 
-**Checks:** `pnpm check` runs every `*.check.ts`. No database or API keys needed.
+**Checks:** `pnpm check` runs every `*.check.ts`. No database or API keys needed. The [evals](#evals) need the database (and a model key for reading).
 
 ---
 
@@ -383,12 +409,13 @@ Sign up, pick a few interests, then tap **+** on Up next and paste a reel link. 
 **Next**
 - [ ] Deploy to one VPS (Next.js, API, worker, clock timer and Postgres behind a proxy at `/v1`), and check `yt-dlp` can reach Instagram from a datacenter IP
 - [ ] Publish the iOS Shortcut for saving from the share sheet. Until then, save with **+** in the app
-- [ ] Hybrid retrieval for Ask noor (trigram + pgvector + RRF), measured against real questions
+- [ ] Hybrid retrieval for Ask noor (trigram + pgvector + RRF), shipped only if it beats the [retrieval eval](#evals) baseline
+- [ ] Publish the reading eval's numbers from a full run (a free Gemini key's 20 requests a day can't finish all 30 cases at once)
 
 **Known limits**
 - A post with an empty caption fails, even when its transcript has content.
 - Carousels: only the first image reaches the model.
-- Flash-Lite sometimes turns plain advice into a to-do ("Practice active recall…" in the screenshot). "Not for me" handles it, and a stronger reading model is one env var away.
+- A free Gemini key allows only 20 reads a day. Production needs a paid key, which also keeps saves out of Google's training data.
 
 ---
 

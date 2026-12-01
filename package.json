@@ -9,7 +9,9 @@
     "worker": "pnpm --filter @noor/server worker",
     "clock": "pnpm --filter @noor/server clock",
     "db:push": "pnpm --filter @noor/server db:push",
-    "check": "node --experimental-strip-types shared/date.check.ts && pnpm --filter @noor/server check"
+    "check": "node --experimental-strip-types shared/date.check.ts && pnpm --filter @noor/server check",
+    "eval:read": "pnpm --filter @noor/server eval:read",
+    "eval:retrieval": "pnpm --filter @noor/server eval:retrieval"
   },
   "packageManager": "pnpm@10.15.1"
 }
