@@ -9,17 +9,10 @@ import { transcribe } from "./media.ts";
 import { read, confirm, pick } from "./read.ts";
 import { webSearch } from "./websearch.ts";
 import { fetchPage, fetchImage, type Image } from "../lib/safe-fetch.ts";
-import { reminderTimes, zonedToUtc } from "../lib/zone.ts";
-import { parseDate, statesADate } from "../../../shared/date.ts";
+import { reminderTimes } from "../lib/zone.ts";
+import { dateFrom, decide, settleDate, type Dated } from "./decide.ts";
 
 const BACKOFF_MIN = [1, 5, 30, 120, 720]; // then dead-letter as 'failed'
-
-/** A day-only deadline means the END of that day where the user lives, not midnight UTC. */
-function toDue(s: string | null, tz: string): Date | null {
-  if (!s) return null;
-  const d = /^\d{4}-\d{2}-\d{2}$/.test(s) ? zonedToUtc(s, 23, 59, tz) : new Date(s);
-  return Number.isNaN(d.getTime()) ? null : d;
-}
 
 /** Replace unsent reminders. Used on capture and when the user edits a date. */
 export async function reschedule(itemId: string, dueAt: Date | null, tz: string, now = new Date()) {
@@ -75,18 +68,9 @@ export async function run(id: string): Promise<void> {
       return;
     }
 
-    // --- post-conditions -----------------------------------------------------
-    // An action exists only when the source implies one. No action → nothing owed.
-    let door = e.door;
-    const action = door === "know" ? null : e.action?.trim() || null;
-    if (!action) door = "know";
-
-    // A date is only a date when the source says so — and only a `do` carries one.
-    // statesADate: the phrase it came from must actually name a date, or the
-    // model invented it ("before it closes" → 2027-01-01, seen 2026-10-25).
-    let dueAt = door === "do" && e.date_confidence !== "none" && statesADate(e.date_label) ? toDue(e.due_at, tz) : null;
-    let dateLabel = dueAt ? e.date_label : null;
-    let dateConfidence = dueAt ? e.date_confidence : "none";
+    // --- post-conditions (services/decide.ts) ----------------------------------
+    const { door, action, ...fromPost } = decide(e, tz);
+    let dated: Dated = fromPost;
     let sourceUrl: string | null = null;
     let requirements: string[] | null = null;
     let links: { label: string; url: string; foundBy: "post" | "search" }[] | null = null;
@@ -114,11 +98,9 @@ export async function run(id: string): Promise<void> {
         const page = await fetchPage(target.url);
         if (target.foundBy === "search") links = [{ label, url: target.url, foundBy: "search" }];
         const c = await confirm({ caption: transcript ? `${caption}\n\n${transcript}` : caption, page, url: target.url, now });
-        const d = c && c.date_confidence !== "none" && statesADate(c.date_label) ? toDue(c.due_at, tz) : null;
-        if (c && d) {
-          dueAt = d;
-          dateLabel = c.date_label;
-          dateConfidence = c.date_confidence;
+        const fromPage = c ? dateFrom(c, tz) : null;
+        if (fromPage?.dueAt) {
+          dated = fromPage;
           sourceUrl = target.url;
         }
         if (c?.requirements.length) requirements = c.requirements.slice(0, 5);
@@ -127,13 +109,7 @@ export async function run(id: string): Promise<void> {
       }
     }
 
-    if (dueAt && dueAt < now) { dueAt = null; dateLabel = null; dateConfidence = "none"; }
-
-    // Your own words are a source too.
-    if (!dueAt && door === "do" && row.userNote) {
-      const local = parseDate(row.userNote, now);
-      if (local && local.date > now) { dueAt = local.date; dateLabel = local.label; dateConfidence = "high"; }
-    }
+    const { dueAt, dateLabel, dateConfidence } = settleDate(dated, door, row.userNote, now);
 
     await db.update(items).set({
       ...base,
