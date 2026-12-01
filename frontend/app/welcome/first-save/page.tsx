@@ -37,10 +37,15 @@ const POLL_MS = 3_000;
 type Step = "key" | "install" | "test" | "alerts";
 const STEPS: Step[] = ["key", "install", "test", "alerts"];
 
+// The Shortcut is iOS only (iPadOS reports itself as a Mac with touch).
+const isIOS = () =>
+  /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
 export default function FirstSave() {
   const router = useRouter();
   const user = useOnboardingGate();
-  const [step, setStep] = useState<Step>("key");
+  // Laptop and Android go straight to alerts. Safe on the server: the first render is the hold below either way.
+  const [step, setStep] = useState<Step>(() => (typeof navigator !== "undefined" && !isIOS() ? "alerts" : "key"));
   const [token, setToken] = useState<string | null>(null);
 
   if (user === null || user === "down") return <OnboardingHold down={user === "down"} />;
