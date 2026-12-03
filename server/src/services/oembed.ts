@@ -2,6 +2,11 @@
 // Instagram's endpoint is the undocumented one embed.js uses — it powers every
 // public Instagram embed, which is why it keeps working, but it has no contract.
 
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+
+const exec = promisify(execFile);
+
 export type Acquired = {
   caption: string;
   author: string | null;
@@ -71,7 +76,7 @@ export async function acquire(url: string, platform: string): Promise<Acquired> 
   if (platform === "tiktok") {
     const j = await fetchJson(`https://www.tiktok.com/oembed?url=${q}`);
     const caption = str(j.title);
-    if (!caption) throw new Error("tiktok: no caption in response");
+    if (!caption) return tiktokViaYtDlp(url);
     return { caption, author: str(j.author_name), thumbnail: str(j.thumbnail_url), mediaType: "video" };
   }
 
@@ -83,4 +88,17 @@ export async function acquire(url: string, platform: string): Promise<Acquired> 
   }
 
   throw new Error(`no oembed path for ${platform}`);
+}
+
+/** TikTok's oEmbed stopped returning title, author and thumbnail (2026-12-03). yt-dlp reads the same public post. */
+async function tiktokViaYtDlp(url: string): Promise<Acquired> {
+  // Args array, never a template string. `--` so a URL can never be read as a flag.
+  const { stdout } = await exec("yt-dlp", ["-j", "--skip-download", "--no-playlist", "--", url], {
+    timeout: 60_000,
+    maxBuffer: 20 * 1024 * 1024,
+  });
+  const j = JSON.parse(stdout) as Record<string, unknown>;
+  const caption = str(j.description) ?? str(j.title);
+  if (!caption) throw new Error("tiktok: no caption in response");
+  return { caption, author: str(j.uploader), thumbnail: str(j.thumbnail), mediaType: "video" };
 }
