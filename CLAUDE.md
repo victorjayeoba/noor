@@ -147,8 +147,10 @@ Groq. The isolation check passes (B gets 404 on every route for A's item).
 Self-checks pass; both sides typecheck.
 
 **Known issues from real runs:** actions come back generic (Flash-Lite, so
-tighten the prompt first); "try it this weekend" was read as a deadline (breaks
-rule 9); a post with an empty caption fails even when its transcript has content.
+tighten the prompt first); a post with an empty caption fails even when its
+transcript has content. Invented deadlines (rule 9) are closed in code since
+2026-12-03: `statesADate` needs a calendar day, or a relative day with a
+deadline word, so "come through Saturday" and "open in March" carry no date.
 
 Next: fix those three → Task 15 (deploy everything to the VPS under one origin,
 the Shortcut, the 9-step ship gate on an iPhone).

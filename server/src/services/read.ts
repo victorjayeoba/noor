@@ -34,7 +34,7 @@ export const Reading = z.object({
   action: z.string().nullable().describe("the action point: verb first, specific, max 8 words; null for know"),
   due_at: z.string().nullable().describe("YYYY-MM-DD, or full ISO 8601 if a time is stated; null unless the source states a date"),
   date_confidence: z.enum(["high", "medium", "low", "none"]),
-  date_label: z.string().nullable().describe("the EXACT phrase the date came from"),
+  date_label: z.string().nullable().describe('the EXACT phrase the date came from, with its deadline word: "applications close Friday", not "Friday"'),
   follow_url: z.string().nullable().describe("official https URL from the caption, on-screen text or what was said, where the action is done or a deadline confirmed; else null"),
   follow_why: z.string().nullable(),
   effort: z.enum(["quick", "medium", "big"]).describe("for a do: quick = under 15 minutes, medium = under 2 hours, big = more"),
@@ -51,7 +51,7 @@ export type Reading = z.infer<typeof Reading>;
 export const Confirmed = z.object({
   due_at: z.string().nullable().describe("YYYY-MM-DD, or ISO 8601 if a time is stated; null if the page states none"),
   date_confidence: z.enum(["high", "medium", "low", "none"]),
-  date_label: z.string().nullable().describe("the EXACT phrase on the page"),
+  date_label: z.string().nullable().describe('the EXACT phrase on the page, with its deadline word: "applications close Friday", not "Friday"'),
   requirements: z.array(z.string()).describe("up to 5 concrete things the page says are needed, short"),
 });
 export type Confirmed = z.infer<typeof Confirmed>;

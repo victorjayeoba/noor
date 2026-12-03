@@ -6,9 +6,9 @@ import assert from "node:assert/strict";
 import { parseDate, daysUntil, formatDate, statesADate } from "./date.ts";
 
 // rule 9: a deadline's phrase must name a date, or the date was invented
-for (const p of ["applications close 3 November", "due 30/09", "closes tomorrow", "this Friday", "early bird ends 8 Nov", "November 1st"])
+for (const p of ["applications close 3 November", "due 30/09", "closes tomorrow", "closes this Friday", "early bird ends 8 Nov", "November 1st", "Applications close 15 December 2026", "apply by end of March", "submit by Sunday midnight", "registration closes in 2 weeks"])
   assert.equal(statesADate(p), true, `"${p}" names a date`);
-for (const p of ["before it closes", "soon", "this month", "apply now", "limited spots", null, ""])
+for (const p of ["before it closes", "soon", "this month", "apply now", "limited spots", null, "", "come through Saturday", "Try it this weekend!", "this Friday", "see you tomorrow", "applications open in March", "Google Summer of Code 2027", "top 10 tips"])
   assert.equal(statesADate(p), false, `"${p}" does not name a date`);
 console.log("  ok  statesADate");
 

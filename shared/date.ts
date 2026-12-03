@@ -2,22 +2,34 @@
 // countdown in onboarding is the product's whole pitch, so it has to be true.
 // Self-check: `pnpm check` from the repo root.
 
+const MON = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?";
+const CALENDAR_DAY = new RegExp(
+  [
+    `\\b\\d{4}-\\d{2}-\\d{2}\\b`,
+    `\\b\\d{1,2}[/.-]\\d{1,2}\\b`,
+    `\\b${MON}\\s+\\d{1,2}(?:st|nd|rd|th)?\\b`,
+    `\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MON}`,
+    `\\b(?:end|close|beginning|start|mid(?:dle)?)\\s+of\\s+${MON}`,
+  ].join("|")
+);
+const RELATIVE_DAY =
+  /\b(?:(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?|today|tonight|tomorrow|midnight|in\s+\d{1,3}\s+(?:day|week|month)s?)\b/;
+const DEADLINE_WORD =
+  /\b(?:clos(?:e|es|ed|ing)|due|deadline|ends?|ending|until|till|by|before|last day|expir(?:e|es|y)|submit|register|apply)\b/;
+
 /**
- * Rule 9's last line of defence: does a deadline's source phrase actually name
- * a date? "applications close 3 November", "due 30/09", "tomorrow", "this
- * Friday" do. "before it closes", "soon", "this month" do not — a model that
- * returns a date for those invented it. Checked in code, because the prompt
- * already forbids it and a model still did it (2026-10-25).
+ * Rule 9's last line of defence: does a deadline's source phrase actually state
+ * one? A calendar day does on its own: "applications close 3 November", "due
+ * 30/09", "November 1st". A relative day only with a deadline word: "closes this
+ * Friday" yes, "come through Saturday" no, because an invitation is not a
+ * deadline. A month or a year alone never does: "open in March", "2027".
+ * Checked in code, because the prompt already forbids these and a model still
+ * dated them (2026-10-25, and the reading eval on 2026-12-03).
  */
 export function statesADate(phrase: string | null | undefined): boolean {
   if (!phrase) return false;
   const p = phrase.toLowerCase();
-  return (
-    /\d/.test(p) ||
-    /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\b/.test(p) ||
-    /\b(mon|tues?|wed(nes)?|thu(rs)?|fri|sat(ur)?|sun)(day)?\b/.test(p) ||
-    /\b(today|tonight|tomorrow|midnight)\b/.test(p)
-  );
+  return CALENDAR_DAY.test(p) || (RELATIVE_DAY.test(p) && DEADLINE_WORD.test(p));
 }
 
 export type ParsedDate = {
