@@ -1,12 +1,28 @@
 # Goes in the templates folder of the nginx that owns 80/443 on the box.
-# HTTP only until noor.victorjayeoba.com points here and certbot has issued its certificate.
 server {
   listen 80;
   listen [::]:80;
-  server_name noor.victorjayeoba.com;
+  server_name noor.victorjayeoba.me;
   location /.well-known/acme-challenge/ {
     root /var/www/certbot;
   }
+  location / {
+    return 301 https://$host$request_uri;
+  }
+}
+
+server {
+  listen 443 ssl;
+  listen [::]:443 ssl;
+  http2 on;
+  server_name noor.victorjayeoba.me;
+  ssl_certificate /etc/letsencrypt/live/noor.victorjayeoba.me/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/noor.victorjayeoba.me/privkey.pem;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  add_header Strict-Transport-Security "max-age=31536000" always;
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+  client_max_body_size 2m;
   resolver 127.0.0.11 valid=10s;
   set $noor_api http://noor-api-1:3001;
   set $noor_web http://noor-web-1:3000;
@@ -14,7 +30,7 @@ server {
   proxy_set_header Host $host;
   proxy_set_header X-Real-IP $remote_addr;
   proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-  proxy_set_header X-Forwarded-Proto $scheme;
+  proxy_set_header X-Forwarded-Proto https;
   location /v1/ {
     proxy_pass $noor_api;
   }

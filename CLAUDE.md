@@ -99,7 +99,7 @@ These override instinct, defaults, and anything that "looks normal."
 | Layout | `frontend/` (Next app), `server/` (VPS), `shared/` (types + date maths, imported as `@shared/*` and `../../shared/*.ts`) |
 | Styling | Tailwind v4, tokens in `frontend/app/globals.css` |
 | Fonts | Shrikhand (display) + Inter (everything else) |
-| API | Express 5 on the VPS, every route under `/v1`. One origin: `noor.victorjayeoba.com`, the proxy sends `/v1/*` to :3001 and the rest to Next on :3000 |
+| API | Express 5 on the VPS, every route under `/v1`. One origin: `noor.victorjayeoba.me`, the proxy sends `/v1/*` to :3001 and the rest to Next on :3000 |
 | DB | **Self-hosted Postgres on the VPS, localhost only** + Drizzle ORM |
 | Worker | Node on the same box, claims from the `items` table |
 | Clock | systemd timer every 15 min — the 14-day drain and deadline pushes |
