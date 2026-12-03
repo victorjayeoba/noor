@@ -9,7 +9,7 @@ import { itemsRouter } from "./controllers/items.ts";
 import { chatsRouter } from "./controllers/chats.ts";
 
 const app = express();
-app.set("trust proxy", "loopback"); // Caddy — so req.ip is the client
+app.set("trust proxy", ["loopback", "uniquelocal"]); // the proxy, local or on a Docker network, so req.ip is the client
 
 // The literal origin, never "*" — a wildcard with credentials is rejected by every browser.
 app.use(cors({ origin: process.env.APP_ORIGIN!, credentials: true, methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"] }));

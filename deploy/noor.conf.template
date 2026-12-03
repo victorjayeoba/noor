@@ -1,0 +1,24 @@
+# Goes in the templates folder of the nginx that owns 80/443 on the box.
+# HTTP only until noor.victorjayeoba.com points here and certbot has issued its certificate.
+server {
+  listen 80;
+  listen [::]:80;
+  server_name noor.victorjayeoba.com;
+  location /.well-known/acme-challenge/ {
+    root /var/www/certbot;
+  }
+  resolver 127.0.0.11 valid=10s;
+  set $noor_api http://noor-api-1:3001;
+  set $noor_web http://noor-web-1:3000;
+  proxy_http_version 1.1;
+  proxy_set_header Host $host;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+  location /v1/ {
+    proxy_pass $noor_api;
+  }
+  location / {
+    proxy_pass $noor_web;
+  }
+}

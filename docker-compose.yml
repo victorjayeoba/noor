@@ -1,0 +1,62 @@
+# Production on a box whose ports 80/443 belong to an existing nginx. It reaches api and web
+# over PROXY_NETWORK (its Docker network), so nothing here publishes a port.
+name: noor
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+x-server: &server
+  logging: *logging
+  build: { context: ., target: server }
+  restart: unless-stopped
+  init: true
+  volumes: [./server/.env:/app/server/.env:ro]
+  depends_on:
+    db: { condition: service_healthy }
+
+services:
+  db:
+    logging: *logging
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: noor
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in /srv/noor/.env}
+      POSTGRES_DB: noor
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "noor"]
+      interval: 5s
+      retries: 10
+
+  api:
+    <<: *server
+    command: ["node", "--env-file=.env", "--experimental-strip-types", "src/api.ts"]
+    networks: [default, edge]
+
+  worker:
+    <<: *server
+    command: ["node", "--env-file=.env", "--experimental-strip-types", "src/worker.ts"]
+
+  web:
+    logging: *logging
+    build:
+      context: .
+      target: web
+      args:
+        NEXT_PUBLIC_API_URL: https://${DOMAIN:?set in /srv/noor/.env}/v1
+        NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:?set in /srv/noor/.env}
+    restart: unless-stopped
+    init: true
+    networks: [default, edge]
+
+volumes:
+  pgdata:
+
+networks:
+  edge:
+    name: ${PROXY_NETWORK:?set in /srv/noor/.env}
+    external: true
